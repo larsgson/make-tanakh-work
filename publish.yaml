@@ -1,0 +1,8 @@
+# The work copy's publishing names (docs/publishing.md). Tokens never go here: HF_TOKEN in .env.
+org: global-tanakh
+hf_dataset: bcv-commons/language-analysis
+hf_private: false
+publisher:
+  login: larsgson
+  name: make-tanakh-work
+  url: https://github.com/larsgson/make-tanakh-work

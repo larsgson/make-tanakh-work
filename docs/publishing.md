@@ -21,8 +21,9 @@ Every name of an owner comes from the work copy, never from the template:
   publish:
     repo: gsw-be              # <code> or <code>-<variety>, the repository's name
     code: gsw                 # ISO 639-3 (default: the first part of `language`)
-    variety: be               # a dialect's place tag, 2 to 8 lower-case letters or digits; never in bcp47
-    status_labels: [...]      # the five status labels in the language (default: the labels of header.ot)
+    variety: be               # a dialect's place tag, 2 to 8 lower-case letters or digits (ours, not a BCP 47 subtag)
+    bcp47: gsw-CH-u-sd-chbe   # the official tag, written only when the repository's language.json has none (FORMAT.md 11)
+    status_labels: [...]      # the five status labels in the language (default: the labels of `header`, or `header.ot`)
     footnote_kind: E          # the .notes kind of reader footnotes (T, E, H, N; default E)
     model: claude-opus-5-5    # recorded in .tanakh/runs/ for new chapters (default "claude (model not recorded)")
     drafted_in_quarantine: [] # books drafted in a quarantine that has since ended (the gate's record)
@@ -46,15 +47,16 @@ Every name of an owner comes from the work copy, never from the template:
      notes `{T|E|H|N: …}` at their place, reader footnotes after the word they name, else at the verse's end).
    - `.tanakh/runs/<BOOK>_<CCC>.json` (run, model, code, register, built, screen mark, publisher),
      `.tanakh/glosses.json` (over every chapter in the repository), `.tanakh/publisher.json` (the list form, this
-     publisher with `analysis: hf://datasets/<hf_dataset>/<repo>`), `.tanakh/language.json` (the variety added).
+     publisher with `analysis: hf://datasets/<hf_dataset>/<repo>`), `.tanakh/language.json` (the variety added; `publish.bcp47` only where the repository has no tag).
 3. **Screen** (FORMAT.md 13): each unit against the same verse of every non-free and attributable style edition (the
    edition's numbering read both as it is and mapped to the Hebrew). A failing unit holds its chapter back; the report
    has references and figures, no text. Mark: `passed`, or `not needed` without such an edition.
 4. **Compare** with the clone: `new`, `same` (nothing written), `changed` (a re-draft, or sidecars only; a run file
    changes only with the text).
 5. **--apply** (a clean clone on `main`): new chapters and derived files in one commit on `main`, the same commit on
-   `approved`; changed chapters on `draft/<date>` for a pull request, so reviewers' edits are never written over. The
-   push is yours: the command is printed.
+   `approved` (made from `origin/approved` in a fresh clone, which has only `main`; fast-forwarded when it can be, else
+   cherry-picked); changed chapters on `draft/<date>` for a pull request, so reviewers' edits are never written over. The
+   push is yours: the command is printed, naming the branches written.
 
 Once a chapter is in the language repository, its text there is the master: reviewers' edits come back before any
 re-draft (the return path, still to be built; until then no published chapter is re-drafted).

@@ -14,8 +14,9 @@ Every chapter is an unreviewed **draft** until a language team publishes it (`ST
 |---|---|---|---|
 | `export/dan/dan_BSB/` | Danish, continuing Den Frie Bibel (CC0) | Den Frie Bibel | 269 Tanakh chapters: the books and chapters Den Frie Bibel doesn't have yet (Gen 21-50, Joshua, Samuel, Kings, Ezra-Esther, Proverbs, Ecclesiastes, Song of Songs, Daniel, Minor Prophets, ...) |
 | `export/ch-de-be/ch-de-be_BSB/` | Bern German (Bärndütsch) | Bietenhard's Bern German NT (non-free, local only) | Genesis, Ruth, Psalms, Jonah, Exodus 1; Ephesians, John |
-| `export/kvg/kvg_BSB/` | Kuni (Kuni-Boazi, Papua New Guinea), a language the model doesn't know | the Kuni NT, Ruth, Jonah (NC-ND, local only) | Genesis 31-50 |
 | `export/jam/jam_BSB/` | Jamaican Creole | Di Jamiekan Nyuu Testiment (non-free, local only) | Genesis 1 |
+
+Languages the model doesn't know (Kuni, Zinza, …) are worked on in bcv-commons/make-tanakh-grammar, not here.
 
 Each project has its drafts (`<code>/<code>NNN.txt` with notes, footnotes and word alignment `.align`), its language
 store (`profile/`), its wiki (`wiki/`), `STATUS.md` and `CREDITS.md`. The editions' texts are not in git; non-free

@@ -27,8 +27,9 @@ Nothing is pushed: the publisher pushes (docs/publishing.md).
 4. **Compare** with the clone, chapter by chapter: `new`; `same` (nothing written, the run file kept); `changed`
    (text or sidecars differ: a re-draft, never written over the repository's text).
 5. **--apply** (a clean clone on `main`): the new chapters and the derived files in one commit on `main`, the same
-   commit on `approved`; the changed chapters on a branch `draft/<date>` from `main`, for a pull request. Without
-   --apply nothing is written. Push yourself: the commands are printed.
+   commit on `approved` (made from `origin/approved` in a fresh clone; fast-forwarded when it can be, else
+   cherry-picked); the changed chapters on a branch `draft/<date>` from `main`, for a pull request. Without
+   --apply nothing is written. Push yourself: the command is printed, with the branches written.
 
 Only Tanakh chapters for now (the NT needs the clone's greek-nt-clause-layout: listed as left out)."""
 import argparse, collections, datetime, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.request
@@ -75,13 +76,14 @@ def config(pname, cfg_file=None):
 
 
 def status_labels(cfg):
-    """the five status labels in the language: publish.status_labels, else the labels of the project's header.ot"""
+    """the five status labels in the language: publish.status_labels, else the labels of the project's header (header.ot, or header as a plain list)"""
     b, p = cfg["block"], cfg["project"]
     if b.get("status_labels"):
         labs = list(b["status_labels"])
     else:
-        labs = [m[1].strip() for l in ((p.get("header") or {}).get("ot") or [])
-                for m in [re.match(r"!!<([^:>]+):", l)] if m]
+        h = p.get("header") or []
+        h = h if isinstance(h, list) else (h.get("ot") or [])      # a plain list, or {ot:, nt:} (as make_prompt.py reads it)
+        labs = [m[1].strip() for l in h for m in [re.match(r"!!<([^:>]+):", str(l))] if m]
     if len(labs) != 5:
         raise SystemExit("the five status labels (maturity, translation, exegesis, literary, date): set publish.status_labels")
     return labs
@@ -165,6 +167,8 @@ def language_json(repo, cfg):
     if v:
         out["variety"] = v
     out.update({k: x for k, x in lang.items() if k not in ("code", "variety")})
+    if not out.get("bcp47") and cfg["block"].get("bcp47"):   # the repository's tag is kept; publish.bcp47 only fills a gap
+        out["bcp47"] = cfg["block"]["bcp47"]
     return out
 
 
@@ -666,20 +670,31 @@ def apply(repo, res, cfg, todo):
         raise SystemExit(f"{repo}: check out main first")
     who = cfg["publisher"].get("name") or cfg["publisher"]["login"]
     new = {k: v for ref, (kind, fs) in todo["chapters"].items() if kind == "new" for k, v in fs.items()}
-    msgs = []
+    msgs, push = [], []
     if new or todo["derived"]:
         write(repo, dict(new, **todo["derived"]))
         git(repo, "add", "-A")
         git(repo, "commit", "-q", "-m", f"Publish: {len(res['new'])} new chapter(s) from {who}" if new else f"Publish: derived files from {who}")
         head = git(repo, "rev-parse", "HEAD")
-        if git(repo, "rev-parse", "--verify", "-q", "approved", check=False):
+        push.append("main")
+        msgs.append(f"main: {head[:12]}")
+        has = lambda ref: bool(git(repo, "rev-parse", "--verify", "-q", ref, check=False))
+        if not has("refs/heads/approved") and has("refs/remotes/origin/approved"):
+            git(repo, "branch", "-q", "approved", "origin/approved")   # a fresh clone has only main
+        if not has("refs/heads/approved"):
+            msgs.append("approved: no such branch here or on origin; left alone")
+        elif subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", "approved", head]).returncode == 0:
+            git(repo, "branch", "-f", "approved", head)                # fast-forward: the same commit as main
+            push.append("approved"); msgs.append(f"approved: fast-forwarded to {head[:12]}")
+        else:
             git(repo, "checkout", "-q", "approved")
             r = subprocess.run(["git", "-C", repo, "cherry-pick", head], capture_output=True, text=True)
             if r.returncode:
                 git(repo, "cherry-pick", "--abort", check=False)
                 msgs.append("approved: the commit does not apply cleanly; bring it over by hand")
+            else:
+                push.append("approved"); msgs.append(f"approved: {git(repo, 'rev-parse', '--short=12', 'HEAD')} (cherry-picked)")
             git(repo, "checkout", "-q", "main")
-        msgs.append(f"main: {head[:12]}")
     changed = {k: v for ref, (kind, fs) in todo["chapters"].items() if kind == "changed" for k, v in fs.items()}
     if changed:
         br = f"draft/{datetime.date.today().isoformat()}"
@@ -688,8 +703,8 @@ def apply(repo, res, cfg, todo):
         git(repo, "add", "-A")
         git(repo, "commit", "-q", "-m", f"Re-draft: {len(res['changed'])} chapter(s) from {who}")
         git(repo, "checkout", "-q", "main")
-        msgs.append(f"{br}: {len(res['changed'])} chapter(s), for a pull request")
-    return msgs
+        push.append(br); msgs.append(f"{br}: {len(res['changed'])} chapter(s), for a pull request")
+    return msgs, push
 
 
 def main():
@@ -728,9 +743,10 @@ def main():
     if not a.apply:
         print("dry run: nothing written (--apply writes and commits in the clone)")
         return
-    for m in apply(repo, res, cfg, todo):
+    msgs, push = apply(repo, res, cfg, todo)
+    for m in msgs:
         print(" ", m)
-    print(f"pushed by you: git -C {repo} push origin main approved" + (f" draft/{datetime.date.today().isoformat()}" if ch else ""))
+    print(f"pushed by you: git -C {repo} push origin {' '.join(push)}" if push else "nothing committed")
 
 
 if __name__ == "__main__":

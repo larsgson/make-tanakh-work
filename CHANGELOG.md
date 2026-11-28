@@ -4,6 +4,20 @@ Tags are `vMAJOR.MINOR.PATCH`. A work copy merges a tag; make-tanakh-grammar pin
 Each entry has a **Format changes** section for the stable formats listed in `docs/related-repos.md`, section 4:
 what changed and how existing files move over. Before 1.0 a breaking format change raises the minor version.
 
+## v0.14.1
+
+- **`publish_repo.py --apply` in a fresh clone** (reported by the work copy): a fresh `git clone` has only a local
+  `main`, so `approved` was left alone and the printed push failed (`src refspec approved does not match`). Now
+  `approved` is made from `origin/approved` when it isn't local, fast-forwarded to the commit on `main` when it can be
+  (else cherry-picked as before), and the push command names only the branches written. A test with a fresh clone.
+- **The status labels** (reported by the work copy): a project whose `header:` is a plain list (as `make_prompt.py`
+  accepts) crashed `publish_repo.py`; the labels are now read from either form.
+- **`publish.bcp47`** (optional; make-tanakh-review FORMAT.md 11 now puts a dialect's place in `bcp47`: the country, then
+  `-u-sd-<subdivision>` or `-x-<variety>`, e.g. `gsw-CH-u-sd-chbe`): written into `language.json` only when the
+  repository has no tag; a tag there is kept. docs/publishing.md no longer says the place never goes into `bcp47`.
+
+**Format changes:** none.
+
 ## v0.14.0
 
 **Publishing** (the work copy's plan, `internal-docs/global-tanakh-publishing.md`; asked for by the user 2026-11-27).

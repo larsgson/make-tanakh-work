@@ -98,3 +98,8 @@ draft_statement: >-
 publish_statement: >-
   Udgivet {date} af {by} efter gennemsyn af sprogteamet. Udarbejdet med AI-agenter direkte fra hebraisk og græsk og
   bearbejdet af teamet. Fri af ophavsret (CC0).
+
+# Publishing to global-tanakh (docs/publishing.md; internal-docs/global-tanakh-publishing.md)
+publish:
+  repo: dan
+  code: dan

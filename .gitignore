@@ -93,3 +93,10 @@ export/**/_learn/words.db.tmp
 # personal API keys (scripts/fetch_edition.py reads DBT_API_KEY from it); never in git
 .env
 .env.*
+
+# Drafts are published only to global-tanakh (user 2026-11-26; internal-docs/global-tanakh-publishing.md): nothing of a
+# project goes into this repo's git except its config. Files tracked before stay tracked until they are untracked
+# (after the v0.12.0 stamps from git).
+export/*/*/**
+!export/*/*/project.yaml
+!export/*/*/style_guide.md

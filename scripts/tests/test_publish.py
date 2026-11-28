@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """publish_repo.py and publish_hf.py without project data: the verbatim screen (FORMAT.md 13), partial chapters, notes
 and their anchors, the clause cut, the publisher list, the HF allow-list. Run: python3 scripts/tests/test_publish.py"""
-import os, sys, tempfile, json
+import os, sys, tempfile, json, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import publish_repo as PR  # noqa: E402
 import publish_hf as HF  # noqa: E402
@@ -45,7 +45,10 @@ def test_publisher_list():
     assert [p["login"] for p in PR.publisher_json(d, cfg)["publishers"]] == ["other", "me"]   # its place kept
     open(os.path.join(d, ".tanakh", "language.json"), "w").write(json.dumps({"code": "gsw", "name": "Bernese German", "bcp47": "gsw"}))
     assert PR.language_json(d, dict(cfg, code="gsw", block={"repo": "gsw-be", "variety": "be"})) == {
-        "code": "gsw", "variety": "be", "name": "Bernese German", "bcp47": "gsw"}             # never the place tag in bcp47
+        "code": "gsw", "variety": "be", "name": "Bernese German", "bcp47": "gsw"}             # the repository's tag is kept
+    open(os.path.join(d, ".tanakh", "language.json"), "w").write(json.dumps({"code": "gsw", "name": "Bernese German"}))
+    blk = {"repo": "gsw-be", "variety": "be", "bcp47": "gsw-CH-u-sd-chbe"}
+    assert PR.language_json(d, dict(cfg, code="gsw", block=blk))["bcp47"] == "gsw-CH-u-sd-chbe"   # publish.bcp47 fills a gap
 
 
 def test_allow_list():
@@ -56,6 +59,41 @@ def test_allow_list():
           ".tanakh/runs/GEN.json", "project.yaml", "STATUS.md", "CREDITS.md", "wiki-view.html", "rut/rut001_notes.md"]
     assert all(HF.allowed(r, {"rut"}) for r in ok), [r for r in ok if not HF.allowed(r, {"rut"})]
     assert not any(HF.allowed(r, {"rut"}) for r in no), [r for r in no if HF.allowed(r, {"rut"})]
+
+
+def test_status_labels():
+    lines = [f"!!<{x}: y>!!" for x in "ABCDE"]
+    for h in (lines, {"ot": lines, "nt": []}):
+        assert PR.status_labels({"block": {}, "project": {"header": h}}) == list("ABCDE")
+
+
+def test_apply_fresh_clone():
+    """A fresh clone has only a local main: --apply makes approved from origin/approved and fast-forwards it."""
+    g = lambda d, *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True).stdout.strip()
+    with tempfile.TemporaryDirectory() as t:
+        src, bare, clone = (os.path.join(t, x) for x in ("src", "bare.git", "clone"))
+        os.makedirs(src)
+        g(src, "init", "-q", "-b", "main"); g(src, "config", "user.email", "t@t"); g(src, "config", "user.name", "t")
+        open(os.path.join(src, "README.md"), "w").write("x\n")
+        g(src, "add", "-A"); g(src, "commit", "-q", "-m", "seed"); g(src, "branch", "approved")
+        subprocess.run(["git", "clone", "-q", "--bare", src, bare], check=True)
+        subprocess.run(["git", "clone", "-q", bare, clone], check=True)
+        g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t")
+        assert not g(clone, "branch", "--list", "approved")
+        todo = {"chapters": {"RUT 1": ("changed", {"RUT/RUT_001.notes": "1:1\tE\t1\tx\n"})},
+                "derived": {".tanakh/glosses.json": "{}\n"}}
+        msgs, push = PR.apply(clone, {"new": [], "changed": [{}]}, {"publisher": {"login": "p"}}, todo)
+        br = push[-1]
+        assert push == ["main", "approved", br] and br.startswith("draft/"), push
+        assert g(clone, "rev-parse", "approved") == g(clone, "rev-parse", "main")
+        assert g(clone, "rev-parse", br + "^") == g(clone, "rev-parse", "main")
+    with tempfile.TemporaryDirectory() as t:                  # a new repo built locally: approved at main, no remote
+        g(t, "init", "-q", "-b", "main"); g(t, "config", "user.email", "t@t"); g(t, "config", "user.name", "t")
+        open(os.path.join(t, "README.md"), "w").write("x\n")
+        g(t, "add", "-A"); g(t, "commit", "-q", "-m", "template"); g(t, "branch", "approved")
+        msgs, push = PR.apply(t, {"new": [], "changed": []}, {"publisher": {"login": "p"}},
+                              {"chapters": {}, "derived": {".tanakh/glosses.json": "{}\n"}})
+        assert push == ["main", "approved"] and g(t, "rev-parse", "approved") == g(t, "rev-parse", "main"), (push, msgs)
 
 
 if __name__ == "__main__":

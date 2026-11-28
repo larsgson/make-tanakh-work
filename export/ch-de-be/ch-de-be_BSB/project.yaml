@@ -76,3 +76,9 @@ draft_statement: >-
 publish_statement: >-
   Veröffentlicht am {date} von {by}, nach Prüfung durch das Sprachteam. Mit KI-Agenten direkt aus dem Hebräischen
   und Griechischen erarbeitet und vom Team überarbeitet. Gemeinfrei (CC0).
+
+# Publishing to global-tanakh (docs/publishing.md; internal-docs/global-tanakh-publishing.md)
+publish:
+  repo: gsw-be
+  code: gsw
+  variety: be
