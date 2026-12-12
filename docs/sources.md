@@ -150,6 +150,20 @@ Hebrew-numbered verse (checked on Jonah 2:1 = 1:17).
   question; the recipes in `docs/language-store/grambank_recipes.tsv` decide features from a Bible corpus. No
   Grambank language values enter a store.
 
+## scripts/split_engine/: the split engine (in git)
+
+- **What:** `bcv_segment.py`, the engine that splits a written word into its parts from the store's morph entries
+  (`detect_tone`, `Morph`, `clusters`, `ToneSpec`, `ToneMorph`, `Segmenter`), with its LICENSE, README, CHANGELOG,
+  VERSION and SHA256SUMS. `scripts/morphs.py` imports the engine from it and keeps the store tooling (load, measure,
+  try, audit, review). It also reads a `bcv-segfacts/0.1` bundle (`bcv_segment.load(<bundle dir>)`).
+- **From:** bcv-commons split engine **1.0.0**: Hugging Face dataset bcv-commons/split-engine, folder `1.0.0/`, tag
+  `v1.0.0` (revision ec6717cc6d1d13cb4602fc17239955fa4e7c10fb); the same files in bcv-commons/lexeme-aligner
+  `pipeline/split_engine/`, tag `split-engine-v1.0.0`. The sha256 of SHA256SUMS is pinned in
+  `scripts/tests/test_split_engine.py`, which checks every file against it. Taken from make-tanakh v0.14.0's
+  `morphs.py` verbatim; kept by lexeme-aligner since 2026-11-28, so a change to the engine goes to them as a request
+  and comes back as a new version (byte-identical within a major version).
+- **Licence:** MIT.
+
 ## docs/register/parameters.tsv: the register's questionnaire (in git)
 
 - **What:** 1,161 typological questions (id, question, codes, group, type, source) that a register `feature` entry's
@@ -185,10 +199,10 @@ Hebrew-numbered verse (checked on Jonah 2:1 = 1:17).
 
 - **What:** reading lists for `scripts/stories.py` (docs/stories.md): which verses a story reads, in its order.
 - **Open Bible Stories:** each frame's verse references from github.com/bcv-commons/bible-story-builder, commit
-  **d52b9098** (2026-09-02), `templates/OBS/` (the manifest and the 50 stories; SHA-256 of their SHA256SUMS lines
-  `c8d2f14a…a961`), pinned in `setup.py`, into `import/stories/CC-BY-SA/obs/` (1,449 verse readings, BSB numbering).
+  **181e828f** (2026-11-27), `templates/OBS/` (the manifest and the 50 stories; SHA-256 of their SHA256SUMS lines
+  `8c865c10…0d8c`), pinned in `setup.py`, into `import/stories/CC-BY-SA/obs/` (1,449 verse readings, BSB numbering).
   The repository is MIT; the stories are unfoldingWord's Open Bible Stories (CC BY-SA 4.0), so the list is filed as
-  CC BY-SA. One slip in the source (`JOH 1:29` in 10/48.md) is read as JHN. `setup.py --only stories` (on request).
+  CC BY-SA. `setup.py --only stories` (on request).
 - **Other lists** (a film's readings, a project's selection) are placed by hand in `import/stories/<licence>/<id>/`
   with their `story.yaml`; a list whose rights aren't settled goes in `import/stories/non-free/`. `import/` is
   git-ignored except the editions' licence folders, so no list is in git.

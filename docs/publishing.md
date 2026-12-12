@@ -23,7 +23,7 @@ Every name of an owner comes from the work copy, never from the template:
     code: gsw                 # ISO 639-3 (default: the first part of `language`)
     variety: be               # a dialect's place tag, 2 to 8 lower-case letters or digits (ours, not a BCP 47 subtag)
     bcp47: gsw-CH-u-sd-chbe   # the official tag, written only when the repository's language.json has none (FORMAT.md 11)
-    status_labels: [...]      # the five status labels in the language (default: the labels of `header`, or `header.ot`)
+    status_labels: [...]      # the five status labels in the language (default: the labels of `header`, or `header.ot` / `header.nt`)
     footnote_kind: E          # the .notes kind of reader footnotes (T, E, H, N; default E)
     model: claude-opus-5-5    # recorded in .tanakh/runs/ for new chapters (default "claude (model not recorded)")
     drafted_in_quarantine: [] # books drafted in a quarantine that has since ended (the gate's record)
@@ -36,17 +36,21 @@ Every name of an owner comes from the work copy, never from the template:
 1. **Gate.** Refused: a project in `export/CC-NC/` or `local_output/`; one without `publish.yaml` or `publish:`; one
    that fails `check_project.py`; a clone that isn't `<org>/<repo>` or whose `language.json` names another code. Left
    out, chapter by chapter: a chapter drafted with a non-free (or `quarantine_attributable`) style edition's text of
-   its book in view and no quarantine recorded; a chapter without `.align` or with a stale one; the NT for now (the
-   repository's greek-nt-clause-layout is not used yet).
+   its book in view and no quarantine recorded; a chapter without `.align` or with a stale one; a book whose testament has
+   no layout revision in the clone's `.tanakh/layout.json`.
 2. **Convert** to FORMAT.md 1-4, 8 and 13:
    - `.md`: the status from the draft's head lines (by the five labels), the title, `## headings`, the verse lines;
      `partial: "1-3, 26"` when only some of the chapter's verses are drafted. A chapter already in the repository
      keeps the status there (people's).
-   - `.align` (the rows unchanged), `.units` (cut from the links on the clone's pinned hebrew-clause-layout, fetched
-     once into `download/hebrew-clause-layout/<revision>/` and checked by the dataset's SHA256SUMS), `.notes` (inline
+   - `.align` (the rows unchanged), `.units` (cut from the links on the clone's pinned layout, fetched once into
+     `download/<layout>/<revision>/` and checked by the dataset's SHA256SUMS): hebrew-clause-layout for the Tanakh
+     (`data/clauses-<BOOK>.parquet`, the key its `clause_key`), greek-nt-clause-layout for the NT (`data/clauses.parquet`,
+     the key its `clause` column, or the line's own `first` where it has none; the `.align` ordinals are MACULA Greek
+     ids through compact-alignments' index). Only the layouts' CC BY parts, the MACULA word ids, enter the repository;
+     never greek-nt-clause-lines or clause-columns (CC BY-SA). `.notes` (inline
      notes `{T|E|H|N: …}` at their place, reader footnotes after the word they name, else at the verse's end).
    - `.tanakh/runs/<BOOK>_<CCC>.json` (run, model, code, register, built, screen mark, publisher),
-     `.tanakh/glosses.json` (over every chapter in the repository), `.tanakh/publisher.json` (the list form, this
+     `.tanakh/glosses.json` (over every chapter in the repository; `hbo:` and `grc:` lexemes), `.tanakh/publisher.json` (the list form, this
      publisher with `analysis: hf://datasets/<hf_dataset>/<repo>`), `.tanakh/language.json` (the variety added; `publish.bcp47` only where the repository has no tag).
 3. **Screen** (FORMAT.md 13): each unit against the same verse of every non-free and attributable style edition (the
    edition's numbering read both as it is and mapped to the Hebrew). A failing unit holds its chapter back; the report

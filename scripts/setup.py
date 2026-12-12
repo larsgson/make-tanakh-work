@@ -93,10 +93,9 @@ VAMVAS_COMMIT = "49f2972c6201f39ccc90f2a9bcf236a8272362d0"   # bcv-commons/full-
 VAMVAS_LAYER = "ell_GreVamvas+llm+jev-v4"                  # Vamvas (1850) aligned to MACULA, model-checked; CC0
 VAMVAS_URL = f"https://huggingface.co/datasets/bcv-commons/full-alignments-llm/resolve/{VAMVAS_COMMIT}/{{f}}"
 VAMVAS_SHA256 = "5ab99b6fd66e346550c11d83afd0903518a1e771698c76bb3125b80d1462e75a"  # the SHA-256 of the SHA256SUMS lines of the fetched files (manifest, _layer, OT books)
-OBS_COMMIT = "d52b909864fd66ce425d1987df4cadd364964f21"   # bcv-commons/bible-story-builder: templates/OBS (MIT)
+OBS_COMMIT = "181e828f65fbf44bc1ae9e2c10e7ce05e3afd159"   # bcv-commons/bible-story-builder: templates/OBS (MIT)
 OBS_URL = f"https://raw.githubusercontent.com/bcv-commons/bible-story-builder/{OBS_COMMIT}/templates/OBS/{{f}}"
-OBS_FIX = {"JOH": "JHN"}                                   # book codes the source writes otherwise (10/48.md)
-OBS_SHA256 = "c8d2f14a4eac06995ff40cbac239de494fdbf283760cb64524f91d7b383ba961"                                         # the SHA-256 of the SHA256SUMS lines of manifest.json and the stories
+OBS_SHA256 = "8c865c1091c2da90b72611d25d3152c18aa7e2d42d2c39635334e9ca12390d8c"                                         # the SHA-256 of the SHA256SUMS lines of manifest.json and the stories
 SRC_V = "v1"  # the prepared source structures, published by bcv-query (built by scripts/src.py; verified row by row)
 SRC_URL = "https://files.qombi.com/files/source-structure-{v}-{f}"
 SOURCES = {
@@ -229,9 +228,7 @@ def fetch_obs(force):
                 r = re.fullmatch(r"(?:([1-3]?[A-Z]{2,3}) )?(?:(\d+):)?(\d+)(?:-(?:(\d+):)?(\d+))?", piece)
                 if not r:
                     print(f"  {f} frame {frame}: {piece!r} not read"); continue
-                if r[1] in OBS_FIX:
-                    print(f"  {f} frame {frame}: {r[1]} read as {OBS_FIX[r[1]]} (a slip in the source)")
-                book = (OBS_FIX.get(r[1], r[1]) or book or "").lower(); ch = int(r[2] or ch)
+                book = (r[1] or book or "").lower(); ch = int(r[2] or ch)
                 v0, c1, v1 = int(r[3]), int(r[4] or ch), int(r[5] or r[3])
                 cv = [(ch, v) for v in range(v0, (v1 if c1 == ch else verses_in(book, ch)) + 1)]
                 cv += [(c1, v) for v in range(1, v1 + 1)] if c1 != ch else []

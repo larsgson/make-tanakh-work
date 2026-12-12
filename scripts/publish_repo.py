@@ -14,11 +14,12 @@ Nothing is pushed: the publisher pushes (docs/publishing.md).
      `publish.drafted_in_quarantine`) leaves the chapter out;
    - the clone is the configured repository (`<org>/<repo>`), its `language.json` names the same code and variety.
 2. **Convert** (FORMAT.md 1-4, 8, 13): `<BOOK>_<CCC>.md` (front matter with the status in the language, the labels
-   from `publish.status_labels` or the project's `header.ot` lines; `partial: "…"` for a chapter with only some of its
+   from `publish.status_labels` or the project's header, `header.nt` for the NT; `partial: "…"` for a chapter with only some of its
    verses), `.align` (rows unchanged), `.units` (cut from the .align's links on the clone's pinned
-   hebrew-clause-layout, downloaded once into `download/hebrew-clause-layout/<revision>/`, checked by the dataset's
-   SHA256SUMS), `.notes` (inline notes `{T|E|H|N: …}` and the reader footnotes `<code>NNN_footnotes.txt`, kind
-   `publish.footnote_kind`, E by default), `.tanakh/runs/<BOOK>_<CCC>.json`, `.tanakh/glosses.json`,
+   layout: hebrew-clause-layout for the Tanakh, greek-nt-clause-layout for the NT, whose clause key is its `clause`
+   column; downloaded once into `download/<layout>/<revision>/`, checked by the dataset's SHA256SUMS; only the
+   layouts' CC BY parts, the MACULA word ids, enter the repository), `.notes` (inline notes `{T|E|H|N: …}` and the reader footnotes `<code>NNN_footnotes.txt`, kind
+   `publish.footnote_kind`, E by default), `.tanakh/runs/<BOOK>_<CCC>.json`, `.tanakh/glosses.json` (`hbo:` and `grc:` lexemes),
    `.tanakh/publisher.json` (the list form, this publisher with its `analysis` dataset).
 3. **Screen** (FORMAT.md 13): every unit against the same verse of each non-free and attributable style edition (run
    10; in a unit of more than 10 words, 0.8 of its words inside runs of 5). A failing unit holds its chapter back; the
@@ -31,7 +32,7 @@ Nothing is pushed: the publisher pushes (docs/publishing.md).
    cherry-picked); the changed chapters on a branch `draft/<date>` from `main`, for a pull request. Without
    --apply nothing is written. Push yourself: the command is printed, with the branches written.
 
-Only Tanakh chapters for now (the NT needs the clone's greek-nt-clause-layout: listed as left out)."""
+A book whose testament has no layout revision in the clone's `.tanakh/layout.json` is left out."""
 import argparse, collections, datetime, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.request
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +46,7 @@ from project import project, project_dir, project_rel, edition, must_quarantine,
 STATUS_KEYS = ["maturity", "translation", "exegesis", "literary", "date"]
 THRESHOLD = {"run": 10, "share": 0.8, "min_run": 5, "scope": "same verse"}
 HCL = "https://huggingface.co/datasets/{dataset}/resolve/{rev}/{path}"
+LAYOUTS = {"ot": "hebrew-clause-layout", "nt": "greek-nt-clause-layout"}   # the clone's .tanakh/layout.json names, per testament
 NOTE_KINDS = "TEHN"
 
 
@@ -75,14 +77,15 @@ def config(pname, cfg_file=None):
     return dict(g, project=p, block=b, code=code)
 
 
-def status_labels(cfg):
-    """the five status labels in the language: publish.status_labels, else the labels of the project's header (header.ot, or header as a plain list)"""
+def status_labels(cfg, testament="ot"):
+    """the five status labels in the language: publish.status_labels, else the labels of the project's header (header.ot or
+    header.nt by the testament, or header as a plain list)"""
     b, p = cfg["block"], cfg["project"]
     if b.get("status_labels"):
         labs = list(b["status_labels"])
     else:
         h = p.get("header") or []
-        h = h if isinstance(h, list) else (h.get("ot") or [])      # a plain list, or {ot:, nt:} (as make_prompt.py reads it)
+        h = h if isinstance(h, list) else (h.get(testament) or h.get("ot") or [])   # a plain list, or {ot:, nt:} (as make_prompt.py)
         labs = [m[1].strip() for l in h for m in [re.match(r"!!<([^:>]+):", str(l))] if m]
     if len(labs) != 5:
         raise SystemExit("the five status labels (maturity, translation, exegesis, literary, date): set publish.status_labels")
@@ -137,7 +140,7 @@ def read_json(path, default=None):
 
 
 def clone_checks(repo, cfg):
-    """-> (refusals, notes, layout revision)"""
+    """-> (refusals, notes, {testament: layout revision})"""
     bad, notes = [], []
     if not os.path.isdir(os.path.join(repo, ".git")):
         return [f"{repo} is not a git clone"], notes, None
@@ -146,9 +149,9 @@ def clone_checks(repo, cfg):
     if not re.search(rf"[/:]{re.escape(want)}(\.git)?/?$", url):
         bad.append(f"the clone's origin is {url or '(none)'}, not {want}")
     lay = read_json(os.path.join(repo, ".tanakh", "layout.json"), {})
-    rev = (lay.get("hebrew-clause-layout") or {}).get("revision")
-    if not rev:
-        bad.append(".tanakh/layout.json names no hebrew-clause-layout revision")
+    rev = {t: (lay.get(name) or {}).get("revision") for t, name in LAYOUTS.items()}
+    if not any(rev.values()):
+        bad.append(".tanakh/layout.json names no clause layout revision")
     lang = read_json(os.path.join(repo, ".tanakh", "language.json"))
     if not lang:
         bad.append(".tanakh/language.json missing")
@@ -195,9 +198,13 @@ def publisher_json(repo, cfg):
 _layout = {}
 
 
-def layout_file(rev, book, dataset="bcv-commons/hebrew-clause-layout"):
-    d = os.path.join(ROOT, "download", "hebrew-clause-layout", rev)
-    f = os.path.join(d, f"clauses-{book}.parquet")
+def layout_file(rev, book, testament="ot"):
+    """the layout's parquet at the clone's pinned revision, fetched once and checked by the dataset's SHA256SUMS: the Hebrew
+    one file per book (data/clauses-<BOOK>.parquet), the Greek one for the NT (data/clauses.parquet)"""
+    name = LAYOUTS[testament]; dataset = f"bcv-commons/{name}"
+    path = f"data/clauses-{book}.parquet" if testament == "ot" else "data/clauses.parquet"
+    d = os.path.join(ROOT, "download", name, rev)
+    f = os.path.join(d, path)
     if os.path.exists(f):
         return f
     os.makedirs(d, exist_ok=True)
@@ -205,28 +212,42 @@ def layout_file(rev, book, dataset="bcv-commons/hebrew-clause-layout"):
     if not os.path.exists(sums_f):
         urllib.request.urlretrieve(HCL.format(dataset=dataset, rev=rev, path="SHA256SUMS"), sums_f)
     sums = {x[1].strip(): x[0] for x in (l.split(None, 1) for l in open(sums_f, encoding="utf-8").read().splitlines()) if len(x) == 2}
-    want = sums.get(f"data/clauses-{book}.parquet")
-    data = urllib.request.urlopen(urllib.request.Request(HCL.format(dataset=dataset, rev=rev, path=f"data/clauses-{book}.parquet"),
+    want = sums.get(path)
+    data = urllib.request.urlopen(urllib.request.Request(HCL.format(dataset=dataset, rev=rev, path=path),
                                                          headers={"User-Agent": "make-tanakh"})).read()
     if not want or hashlib.sha256(data).hexdigest() != want:
-        raise SystemExit(f"hebrew-clause-layout@{rev[:12]} clauses-{book}.parquet: SHA-256 does not match SHA256SUMS")
+        raise SystemExit(f"{name}@{rev[:12]} {path}: SHA-256 does not match SHA256SUMS")
+    os.makedirs(os.path.dirname(f), exist_ok=True)
     open(f, "wb").write(data)
     return f
 
 
-def layout(book, rev):
-    """{(c, v): [(unit key, set of word ids)]} in the layout's order; keys `first-last`, `/n` for later segments"""
+def spans(rows, key):
+    """one book's layout rows -> {(c, v): [(unit key, set of word ids)]} in the layout's order (seg): each clause as its span
+    `key-last` (the highest last word over its segments), a clause met again in the verse `/2`, `/3` (FORMAT.md 3)"""
+    last = collections.defaultdict(str)
+    for r in rows:
+        last[key(r)] = max(last[key(r)], r["last"])
+    out, seen = collections.defaultdict(list), collections.Counter()
+    for r in sorted(rows, key=lambda r: (r["chapter"], r["verse"], r["seg"])):
+        k = key(r); seen[k] += 1
+        out[(r["chapter"], r["verse"])].append((f"{k}-{last[k]}" + (f"/{seen[k]}" if seen[k] > 1 else ""), set(r["words"] or [])))
+    return out
+
+
+def layout(book, rev, testament="ot"):
+    """{(c, v): [(unit key, set of word ids)]}: the Hebrew layout's key is its clause_key; the Greek one's its `clause`
+    column (the MACULA Greek id of the clause's first word), or the line's own `first` on the few lines without one"""
     if (book, rev) in _layout:
         return _layout[(book, rev)]
     import pyarrow.parquet as pq
-    rows = pq.read_table(layout_file(rev, book), columns=["chapter", "verse", "seg", "clause_key", "last", "words"]).to_pylist()
-    last = collections.defaultdict(str)
-    for r in rows:
-        last[r["clause_key"]] = max(last[r["clause_key"]], r["last"])
-    out, seen = collections.defaultdict(list), collections.Counter()
-    for r in sorted(rows, key=lambda r: (r["chapter"], r["verse"], r["seg"])):
-        k = r["clause_key"]; seen[k] += 1
-        out[(r["chapter"], r["verse"])].append((f"{k}-{last[k]}" + (f"/{seen[k]}" if seen[k] > 1 else ""), set(r["words"] or [])))
+    if testament == "ot":
+        rows = pq.read_table(layout_file(rev, book), columns=["chapter", "verse", "seg", "clause_key", "last", "words"]).to_pylist()
+        out = spans(rows, lambda r: r["clause_key"])
+    else:
+        t = pq.read_table(layout_file(rev, book, "nt"), columns=["book", "chapter", "verse", "seg", "clause", "first", "last", "words"],
+                          filters=[("book", "=", book)])
+        out = spans(t.to_pylist(), lambda r: r["clause"] or r["first"])
     _layout[(book, rev)] = out
     return out
 
@@ -400,7 +421,8 @@ def convert(pname, cfg, code, ch, rev, labels, forms, existing_md=None):
     md = [front_matter(BOOK, ch, status, labels, partial), f"# {title}\n", "\n"]
     for v in sorted(by_v):
         md += [f"## {x}\n" for x in heads.get(v, [])] + [f"{ch}:{v}\t{by_v[v]}\n"]
-    L = layout(BOOK, rev)
+    testament = BY_CODE[code][2]
+    L = layout(BOOK, rev, testament)
     arows, urows, nrows = [], [], []
     for v in sorted(by_v):
         toks = FA.tokenize(by_v[v]); n = len(toks); ref = f"{BOOK} {ch}:{v}"
@@ -416,14 +438,14 @@ def convert(pname, cfg, code, ch, rev, labels, forms, existing_md=None):
                     for w in (kk[o].split("+") if kk[o] else []):
                         links[w] += ps
                     if ps and o < len(ll):
-                        forms["hbo:" + ll[o]][" ".join(toks[q] for q in sorted(set(ps))).lower()] += 1
+                        forms[("hbo:" if testament == "ot" else "grc:") + ll[o]][" ".join(toks[q] for q in sorted(set(ps))).lower()] += 1
             arows.append(f"{v}\t{mn}\t{fn}\t{prof or 'b'}\n")
         urows.append(f"{ch}:{v}\t{units_line(L.get((ch, v), []), n, links)}\n")
         nrows += [f"{ch}:{v}\t{k}\t{min(a, n)}\t{t}\n" for k, a, t in notes.get(v, [])]
     stem = f"{BOOK}/{BOOK}_{ch:03d}"
     files = {stem + ".md": "".join(md),
              stem + ".align": f"{FA.HEAD}\n# text {h}\n" + "".join(arows),
-             stem + ".units": f"# units: aligned; layout bcv-commons/hebrew-clause-layout@{rev}; token ranges of the standard tokeniser\n# text {h}\n" + "".join(urows),
+             stem + ".units": f"# units: aligned; layout bcv-commons/{LAYOUTS[testament]}@{rev}; token ranges of the standard tokeniser\n# text {h}\n" + "".join(urows),
              stem + ".notes": f"# notes: verse, kind, anchor token, text\n# text {h}\n" + "".join(nrows)}
     return files, {"verses": by_v, "partial": partial, "problems": problems, "status": status, "units": urows}
 
@@ -568,9 +590,9 @@ def register_sum(pname):
 
 def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
     cfg = config(pname, cfg_file)
-    labels = status_labels(cfg)
+    labels = {t: status_labels(cfg, t) for t in LAYOUTS}
     refuse = gate(pname, cfg, skip_check)
-    bad, notes, rev = clone_checks(repo, cfg)
+    bad, notes, revs = clone_checks(repo, cfg)
     refuse += bad
     res = {"project": pname, "repo": f"{cfg['org']}/{cfg['block']['repo']}", "refused": refuse, "notes": notes,
            "new": [], "same": [], "changed": [], "left out": [], "held back by the screen": [], "problems": []}
@@ -585,17 +607,18 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
     forms = collections.defaultdict(collections.Counter)
     out, comparisons, in_repo_elsewhere = {}, 0, [0]
     for code, ch in chapters_of(pname, None):
-        BOOK, ref = code.upper(), f"{code.upper()} {ch}"
-        if BY_CODE[code][2] != "ot":
+        BOOK, ref, t = code.upper(), f"{code.upper()} {ch}", BY_CODE[code][2]
+        rev = revs.get(t)
+        if not rev:
             if not books or code in books:
-                res["left out"].append(f"{ref}: the NT (not yet: greek-nt-clause-layout)")
+                res["left out"].append(f"{ref}: the clone's .tanakh/layout.json names no {LAYOUTS[t]} revision")
             continue
         if books and code not in books:            # outside --books: only counted for the glosses, if in the repository
             stem = os.path.join(repo, BOOK, f"{BOOK}_{ch:03d}")
             if os.path.exists(stem + ".md"):
                 f0 = collections.defaultdict(collections.Counter)
                 try:
-                    convert(pname, cfg, code, ch, rev, labels, f0, open(stem + ".md", encoding="utf-8").read())
+                    convert(pname, cfg, code, ch, rev, labels[t], f0, open(stem + ".md", encoding="utf-8").read())
                 except Exception:                  # noqa: BLE001  (a chapter that doesn't convert counts nothing)
                     continue
                 for k, c in f0.items():
@@ -608,7 +631,7 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
         stem = os.path.join(repo, BOOK, f"{BOOK}_{ch:03d}")
         old = {x: open(stem + x, encoding="utf-8").read() for x in (".md", ".align", ".units", ".notes") if os.path.exists(stem + x)}
         f0 = collections.defaultdict(collections.Counter)
-        files, info = convert(pname, cfg, code, ch, rev, labels, f0, old.get(".md"))
+        files, info = convert(pname, cfg, code, ch, rev, labels[t], f0, old.get(".md"))
         if info["problems"]:
             res["problems"] += info["problems"]
             if any("no .align" in x or "stale" in x or "outside" in x for x in info["problems"]):
@@ -640,7 +663,8 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
         g = {"format": "make-tanakh-glosses/1", "language": cfg["code"],
              "source": {"repo": re.sub(r"^https?://[^/]+/", "", src).rstrip("/") or cfg["publisher"]["login"],
                         "commit": code_rev, "editions": [os.path.basename(pname)], "chapters": published},
-             "licence": "CC0-1.0 (counts from our drafts); lexemes: MACULA Hebrew (WLC) via lexeme-spine-macula, CC BY 4.0",
+             "licence": "CC0-1.0 (counts from our drafts); lexemes: MACULA Hebrew (WLC)"
+                        + (" and MACULA Greek" if any(k.startswith("grc:") for k in forms) else "") + " via lexeme-spine-macula, CC BY 4.0",
              "lexemes": {k: [[f, n] for f, n in c.most_common(8)] for k, c in sorted(forms.items())}}
         derived[".tanakh/glosses.json"] = json.dumps(g, ensure_ascii=False, indent=0) + "\n"
         derived[".tanakh/publisher.json"] = json.dumps(publisher_json(repo, cfg), ensure_ascii=False, indent=1) + "\n"

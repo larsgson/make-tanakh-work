@@ -34,7 +34,8 @@ website's content, experiments and tools still being measured. Those live in a w
   delivery, like a promoted one. The demo projects are copied from a
   work copy's published state, by file.
 - **From the rest of bcv-commons and the sources:** bcv-query's clause layouts and prepared source structures,
-  compact-alignments' index, the speaker layer, the bibles catalogue, the BSB/MSB and the Greek texts, Grambank,
+  compact-alignments' index, the speaker layer, lexeme-aligner's split engine (`scripts/split_engine/`, the engine of
+  `morphs.py`; changes are asked of them), the bibles catalogue, the BSB/MSB and the Greek texts, Grambank,
   Glottolog, STEPBible. Each is pinned by tag, commit or SHA-256 in `scripts/setup.py` (and the edition recipes'
   `fetch.lock.json`), and listed with its version and licence in `docs/sources.md`.
 

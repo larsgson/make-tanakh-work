@@ -61,10 +61,23 @@ def test_allow_list():
     assert not any(HF.allowed(r, {"rut"}) for r in no), [r for r in no if HF.allowed(r, {"rut"})]
 
 
+def test_greek_spans():
+    """FORMAT.md 3, New Testament books: the key is `clause` (or the line's own `first`), the end the clause's highest
+    `last`, `/2` for a clause met again in the verse"""
+    R = lambda seg, clause, first, last, v=1: dict(chapter=1, verse=v, seg=seg, clause=clause, first=first, last=last, words=[first])
+    rows = [R(1, "49001001001", "49001001001", "49001001009"), R(2, "49001001010", "49001001010", "49001001013"),
+            R(3, "49001001001", "49001001014", "49001001018"), R(1, None, "49001002001", "49001002004", v=2)]
+    out = PR.spans(rows, lambda r: r["clause"] or r["first"])
+    assert [k for k, _ in out[(1, 1)]] == ["49001001001-49001001018", "49001001010-49001001013", "49001001001-49001001018/2"]
+    assert [k for k, _ in out[(1, 2)]] == ["49001002001-49001002004"]
+
+
 def test_status_labels():
     lines = [f"!!<{x}: y>!!" for x in "ABCDE"]
     for h in (lines, {"ot": lines, "nt": []}):
         assert PR.status_labels({"block": {}, "project": {"header": h}}) == list("ABCDE")
+    nt = [f"!!<{x}: y>!!" for x in "VWXYZ"]
+    assert PR.status_labels({"block": {}, "project": {"header": {"ot": lines, "nt": nt}}}, "nt") == list("VWXYZ")
 
 
 def test_apply_fresh_clone():
