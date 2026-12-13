@@ -1,0 +1,28 @@
+name: "Es lewennische Wort (ELW), Westpfälzisch-südsaarländische Bibel"
+language: pfl                   # Palatine German (Pfälzisch); this edition: West Palatine-South Saarland
+role: style                     # style and vocabulary corpus for the project pfl/pfl_BSB (new Tanakh drafts)
+text_dir: text
+format: >-
+  source/: the translator's USFM files (Paratext, Hosea-Malachi and the NT, plus introduction A7INT and glossary
+  A9GLO); text/: one file per chapter in the repo's chapter format, built by build_text.py (cross-reference
+  paragraphs and the alternate Luther verse numbers left out; Hebrew numbering as the files have it;
+  the divine name in small capitals as »HERR«)
+
+nt_basis: critical              # Mt 17:21, Acts 8:37, 1 Jn 5:7 (Comma) are given in [brackets]
+
+books: [hos, jol, amo, oba, jon, mic, nam, hab, zep, hag, zec, mal,
+        mat, mrk, luk, jhn, act, rom, 1co, 2co, gal, eph, php, col, 1th, 2th, 1ti, 2ti, tit, phm, heb, jas,
+        1pe, 2pe, 1jn, 2jn, 3jn, jud, rev]
+quarantine: []
+
+quote_hint: "Where it quotes the chapter being translated (cross references like `(1Mo 15,6)`), take over its wording."
+
+get_text: python3 import/CC0/pfl/elw/build_text.py   # needs usfmtc
+source: >-
+  Dieter Zimmer (translator, self-published, Wilnsdorf): USFM files of »Es lewennische Wort«, Hosea-Malachi and the
+  NT, received by the user 2026-11-09. Genesis-Daniel exist only as early Word drafts, which are not used
+  (the translator asked for new drafts of the Tanakh); they are kept outside git in download/reference-pfl/.
+licence: >-
+  CC0 1.0: released by the translator, Dieter Zimmer, to the user (permission recorded 2026-11-16; the files
+  themselves still carry "© Copyright by Dieter Zimmer").
+credit: "Es lewennische Wort (ELW), Westpfälzisch-südsaarländische Bibel, übersetzt von Dieter Zimmer (CC0)"
