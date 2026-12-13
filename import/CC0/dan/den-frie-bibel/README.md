@@ -1,8 +1,8 @@
 # Den Frie Bibel
 
 The Danish text of [Den Frie Bibel](https://denfriebibel.dk) (public domain). The text is synced from its source by
-`sync_from_upstream.py`: `text/` and `extra/` are git-ignored (`.gitignore` here); `sfm/` (the `.SFM`
-books), this README, `edition.yaml` and the script are in git.
+`sync_from_upstream.py`: `text/`, `sfm/` and `extra/` are git-ignored (`.gitignore` here); this README,
+`edition.yaml` and the script are in git.
 
 **Source.** Den Frie Bibel's own repository, [EzerIT/DFB](https://github.com/EzerIT/DFB), folder
 `tekst/`, renamed from Den Frie Bibel's Danish book stems to the BSB codes (`1mos` → `gen`,
