@@ -1,3 +1,3 @@
-# The synced text is fetched by sync_from_upstream.py (README.md), not kept in git
+# The synced text is fetched by sync_from_upstream.py (README.md), not kept in git; sfm/ (the .SFM books) is in git
 text/
-sfm/
+extra/

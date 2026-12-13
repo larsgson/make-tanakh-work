@@ -14,7 +14,8 @@ It copies, from the commit:
 - tekst/*.txt into text/, renaming Den Frie Bibel's Danish book stems to the BSB codes
   (1mos001.txt -> gen001.txt, matt001.txt -> mat001.txt, sl001.txt -> psa001.txt …);
 - sfm/ (the books Den Frie Bibel writes directly in USFM: one .SFM per book, with every chapter,
-  and a .cre credits file per finished chapter) into sfm/, under the upstream names;
+  and a .cre credits file per finished chapter), under the upstream names: the .SFM files into sfm/,
+  the other files (the .cre credits) into extra/;
 - the chapters of sfm/ that Den Frie Bibel publishes, converted into text/ (gen001.txt …): parsed
   with usfmtc as bcv-commons/bibles does (scripts/usfm_usj.py; pip install usfmtc), rendered like
   the BSB files (scripts/convert_usj.py), with the .cre credits as header lines.
@@ -42,7 +43,13 @@ SPARSE = ["/tekst/", "/sfm/", "/oversigt.inc.php"]
 CACHE = os.path.join(ROOT, "download", "editions", "EzerIT-DFB")
 TEXT = os.path.join(HERE, "text")
 QUAR = os.path.join(HERE, "quarantine")      # quarantined books (scripts/quarantine.py), git-ignored
-SFM = os.path.join(HERE, "sfm")
+SFM = os.path.join(HERE, "sfm")             # upstream sfm/: only the .SFM books
+EXTRA = os.path.join(HERE, "extra")         # upstream sfm/: everything else (the .cre credits)
+
+
+def sfm_dest(f):
+    """Where an upstream sfm/ file goes here: .SFM books into sfm/, the other files into extra/."""
+    return os.path.join(SFM if f.upper().endswith(".SFM") else EXTRA, f)
 OT = {"gen": "1mos", "exo": "2mos", "lev": "3mos", "num": "4mos", "deu": "5mos", "jos": "jos", "jdg": "dom", "rut": "ruth",
       "1sa": "1sam", "2sa": "2sam", "1ki": "1kong", "2ki": "2kong", "1ch": "1krøn", "2ch": "2krøn", "ezr": "ezra", "neh": "neh",
       "est": "est", "job": "job", "psa": "sl", "pro": "ordsp", "ecc": "præd", "sng": "højs", "isa": "es", "jer": "jer",
@@ -262,20 +269,27 @@ def main():
     if unknown:
         print("  WARNING: upstream files with an unknown book stem, not copied: " + " ".join(unknown))
     up_sfm = {f: os.path.join(CACHE, "sfm", f) for f in os.listdir(os.path.join(CACHE, "sfm"))}
-    have_sfm = set(os.listdir(SFM)) if os.path.isdir(SFM) else set()
+    have_sfm = {f for d in (SFM, EXTRA) if os.path.isdir(d) for f in os.listdir(d)
+                if os.path.join(d, f) == sfm_dest(f)}
     s_added, s_removed = sorted(set(up_sfm) - have_sfm), sorted(have_sfm - set(up_sfm))
-    s_changed = sorted(f for f in set(up_sfm) & have_sfm if read(up_sfm[f]) != read(os.path.join(SFM, f)))
-    print(f"  {len(up_sfm)} sfm/ files upstream: {len(s_added)} new, {len(s_changed)} changed, {len(s_removed)} no longer upstream")
+    s_changed = sorted(f for f in set(up_sfm) & have_sfm if read(up_sfm[f]) != read(sfm_dest(f)))
+    print(f"  {len(up_sfm)} sfm/ files upstream: {len(s_added)} new, {len(s_changed)} changed, {len(s_removed)} no longer upstream"
+          " (.SFM into sfm/, the rest into extra/)")
     sfm = sfm_report()
     for f, name, nch, text, pub in sfm:
         print(f"    {f}: {name}, {nch} chapters, text in {spans(text)}, published {spans(pub)}")
     if check:
         return
     os.makedirs(SFM, exist_ok=True)
+    os.makedirs(EXTRA, exist_ok=True)
+    for d in (SFM, EXTRA):                    # a file in the wrong folder (from before the split) is moved
+        for f in os.listdir(d):
+            if os.path.join(d, f) != sfm_dest(f):
+                shutil.move(os.path.join(d, f), sfm_dest(f))
     for f in s_added + s_changed:
-        shutil.copyfile(up_sfm[f], os.path.join(SFM, f))
+        shutil.copyfile(up_sfm[f], sfm_dest(f))
     for f in s_removed:
-        os.remove(os.path.join(SFM, f))
+        os.remove(sfm_dest(f))
     os.makedirs(TEXT, exist_ok=True)
     for f in added + changed:
         os.makedirs(home(f), exist_ok=True)
@@ -285,10 +299,10 @@ def main():
     for f in removed:
         os.remove(where(f))
     if keep_pin:
-        return print("  text/ and sfm/ at the pinned commit; edition.yaml and README.md unchanged.")
+        return print("  text/, sfm/ and extra/ at the pinned commit; edition.yaml and README.md unchanged.")
     update_yaml(sha, date, list(up))
     update_readme(sha, date, subject, len(up), sfm)
-    print("  text/, sfm/, edition.yaml and README.md updated to the new commit; review with git diff, then commit.")
+    print("  text/, sfm/, extra/, edition.yaml and README.md updated to the new commit; review with git diff, then commit.")
 
 
 if __name__ == "__main__":

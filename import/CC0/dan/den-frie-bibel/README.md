@@ -1,15 +1,15 @@
 # Den Frie Bibel
 
-The Danish text of [Den Frie Bibel](https://denfriebibel.dk) (public domain). The text (`text/`,
-`sfm/`) is synced from its source by `sync_from_upstream.py` and git-ignored (`.gitignore` here);
-this README, `edition.yaml` and the script are in git.
+The Danish text of [Den Frie Bibel](https://denfriebibel.dk) (public domain). The text is synced from its source by
+`sync_from_upstream.py`: `text/` and `extra/` are git-ignored (`.gitignore` here); `sfm/` (the `.SFM`
+books), this README, `edition.yaml` and the script are in git.
 
 **Source.** Den Frie Bibel's own repository, [EzerIT/DFB](https://github.com/EzerIT/DFB), folder
 `tekst/`, renamed from Den Frie Bibel's Danish book stems to the BSB codes (`1mos` → `gen`,
 `matt` → `mat`, `sl` → `psa`, `åb` → `rev` …), content unchanged:
 
-- Commit: `9c44026e060b9a6c29c4c25d5dafd9a9d46f7296` (2026-10-08, "Opdateret Klagesangene")
-- Synced: 2026-10-13, 726 chapter files
+- Commit: `4f2efc74786d25acf4a342685029885987915cb1` (2026-11-26, "Blog-navn ændret til "indblik"")
+- Synced: 2026-12-13, 729 chapter files
 
 Not copied: the OSIS files of the 1871/1907 authorised version, the Hebrew/Aramaic text in `tekst/orig/` (not public domain),
 `translators.txt` (e-mail addresses; the translators are named in `edition.yaml` and in each
@@ -22,9 +22,9 @@ pinned below (and in `edition.yaml`), so a clone gets the corpus the project was
 and `edition.yaml`. Review with `git diff`, then commit.
 
 **`sfm/`: the books in USFM.** Den Frie Bibel writes some books directly in USFM, in its own
-`sfm/` folder next to `tekst/`; they are not in `tekst/`. The sync copies them unchanged into
-`sfm/` here: one `.SFM` file per book with all its chapters (chapters not yet translated are
-empty, only markers), and a `.cre` file with the credits of each finished chapter.
+`sfm/` folder next to `tekst/`; they are not in `tekst/`. The sync copies them unchanged: into
+`sfm/` here only the `.SFM` files, one per book with all its chapters (chapters not yet translated are
+empty, only markers); the other files, a `.cre` file with the credits of each finished chapter, into `extra/`.
 
 It also converts the chapters Den Frie Bibel publishes (its `oversigt.inc.php`) into `text/`
 (`gen001.txt` …), so they sit with the rest: parsed with `usfmtc` as bcv-commons/bibles does
