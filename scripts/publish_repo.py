@@ -458,6 +458,29 @@ def run_file(cfg, BOOK, ch, status, screen, code_rev, register):
         "publisher": cfg["publisher"]["login"]}}}
 
 
+VOLATILE = ("code", "register")            # differ at every publish; with the screen's date not a new run by themselves
+
+
+def same_run(path, new):
+    """True when the run record at path says what new says, apart from the work copy's commit, the register's checksum
+    and the screen's date: a mechanical fix of a chapter (same draft, same date, same screen result) keeps its run record,
+    so the pull request shows only the text that changed."""
+    try:
+        old = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+
+    def core(r):
+        r = json.loads(json.dumps(r))
+        for d in r.get("drafts", {}).values():
+            for k in VOLATILE:
+                d.pop(k, None)
+            if isinstance(d.get("screen"), dict):
+                d["screen"].pop("checked", None)
+        return r
+    return core(old) == core(new)
+
+
 # ------------------------------------------------------------------ the verbatim screen (FORMAT.md 13)
 
 def norm(text):
@@ -651,9 +674,11 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
         else:
             what = [x.rpartition(".")[2] for x, t in files.items() if old.get(x[len(f"{BOOK}/{BOOK}_{ch:03d}"):]) != t]
             text_changed = ".md" in [f".{w}" for w in what] and verse_lines(old.get(".md")) != verse_lines(files[f"{BOOK}/{BOOK}_{ch:03d}.md"])
-            if text_changed or not os.path.exists(os.path.join(repo, ".tanakh", "runs", f"{BOOK}_{ch:03d}.json")):
+            run_path = os.path.join(repo, ".tanakh", "runs", f"{BOOK}_{ch:03d}.json")
+            new_run = run_file(cfg, BOOK, ch, info["status"], screen, code_rev, register)
+            if not os.path.exists(run_path) or (text_changed and not same_run(run_path, new_run)):
                 files[f".tanakh/runs/{BOOK}_{ch:03d}.json"] = json.dumps(   # a re-draft: a new run; sidecars only: the run stays
-                    run_file(cfg, BOOK, ch, info["status"], screen, code_rev, register), indent=1, ensure_ascii=False) + "\n"
+                    new_run, indent=1, ensure_ascii=False) + "\n"
             res["changed"].append({"chapter": ref, "files": what, "text": text_changed}); out[ref] = ("changed", files)
     res["screen"] = {"editions": [e for e, _ in eds], "comparisons": comparisons, "mark": screen["verbatim"]}
     published = len(res["new"]) + len(res["same"]) + len(res["changed"]) + in_repo_elsewhere[0]
@@ -669,6 +694,14 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
         derived[".tanakh/glosses.json"] = json.dumps(g, ensure_ascii=False, indent=0) + "\n"
         derived[".tanakh/publisher.json"] = json.dumps(publisher_json(repo, cfg), ensure_ascii=False, indent=1) + "\n"
         derived[".tanakh/language.json"] = json.dumps(language_json(repo, cfg), ensure_ascii=False, indent=2) + "\n"
+        gpath = os.path.join(repo, ".tanakh", "glosses.json")
+        try:                                   # the glosses unchanged but for the work copy's commit: keep the file
+            old_g = json.load(open(gpath, encoding="utf-8"))
+            old_g.get("source", {}).pop("commit", None)
+            if old_g == {**g, "source": {k: x for k, x in g["source"].items() if k != "commit"}}:
+                del derived[".tanakh/glosses.json"]
+        except (OSError, ValueError):
+            pass
         for k in list(derived):
             if open(os.path.join(repo, k), encoding="utf-8").read() == derived[k] if os.path.exists(os.path.join(repo, k)) else False:
                 del derived[k]

@@ -72,6 +72,20 @@ def test_greek_spans():
     assert [k for k, _ in out[(1, 2)]] == ["49001002001-49001002004"]
 
 
+def test_same_run():
+    """a run record that differs only in the work copy's commit, the register's checksum and the screen's date is kept"""
+    run = {"book": "LEV", "chapter": 25, "main": "main", "drafts": {"main": {
+        "run": "main@2026-10-06", "code": "aaa", "register": "r1", "built": "2026-10-06",
+        "screen": {"verbatim": "passed", "checked": "2026-12-01"}}}}
+    d = tempfile.mkdtemp(); f = os.path.join(d, "LEV_025.json"); json.dump(run, open(f, "w"))
+    new = json.loads(json.dumps(run)); m = new["drafts"]["main"]
+    m.update(code="bbb", register="r2"); m["screen"]["checked"] = "2026-12-14"
+    assert PR.same_run(f, new)
+    m["screen"]["verbatim"] = "not needed"
+    assert not PR.same_run(f, new)
+    assert not PR.same_run(os.path.join(d, "none.json"), run)
+
+
 def test_status_labels():
     lines = [f"!!<{x}: y>!!" for x in "ABCDE"]
     for h in (lines, {"ot": lines, "nt": []}):

@@ -4,6 +4,16 @@ Tags are `vMAJOR.MINOR.PATCH`. A work copy merges a tag; make-tanakh-grammar pin
 Each entry has a **Format changes** section for the stable formats listed in `docs/related-repos.md`, section 4:
 what changed and how existing files move over. Before 1.0 a breaking format change raises the minor version.
 
+## v0.16.1
+
+- **`publish_repo.py`: no rewrites for volatile fields** (make-tanakh-work, commit 29ee565; global-tanakh/pfl#1 showed 69
+  run records changed only by them). A re-published chapter keeps its `.tanakh/runs/<BOOK>_<CCC>.json` when the new
+  record differs only in `code` (the work copy's commit), `register` (the store's checksum) and `screen.checked`;
+  `.tanakh/glosses.json` is kept when only `source.commit` differs. The `# text <sha256>` lines of the sidecars still
+  change with the text (the stale-sidecar check). A test of `same_run`.
+
+**Format changes:** none.
+
 ## v0.16.0
 
 **New Testament chapters in the language repositories** (make-tanakh-work's request, 2026-12-12: Viennese Matthew in
