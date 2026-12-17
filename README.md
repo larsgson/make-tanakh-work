@@ -6,34 +6,68 @@ in the target language as **style** models. This repo is a **work copy** of the 
 their data, and takes the tools (`scripts/`, `docs/`, `.claude/`, unchanged) by merging the template's tags.
 How it stands among the related repos: [`RELATIONS.md`](RELATIONS.md).
 
-Every chapter is an unreviewed **draft** until a language team publishes it (`STATUS.md` in each project).
+The top entry of [`CHANGELOG.md`](CHANGELOG.md) is the template version this copy stands on. Every chapter is an
+unreviewed **draft** until a language team publishes it (`STATUS.md` in each project).
+
+**Why "Tanakh"?** It is the Jewish name for the Hebrew Bible: Torah, Nevi'im (Prophets) and Ketuvim (Writings). The
+template's README [says more](https://github.com/bcv-commons/make-tanakh#why-tanakh).
 
 ## Projects
 
-| Project | Language | Style models | Drafted (in git) |
+| Project | Language | Style models | Drafted |
 |---|---|---|---|
-| `export/dan/dan_BSB/` | Danish, continuing Den Frie Bibel (CC0) | Den Frie Bibel | 269 Tanakh chapters: the books and chapters Den Frie Bibel doesn't have yet (Gen 21-50, Joshua, Samuel, Kings, Ezra-Esther, Proverbs, Ecclesiastes, Song of Songs, Daniel, Minor Prophets, ...) |
-| `export/ch-de-be/ch-de-be_BSB/` | Bern German (Bärndütsch) | Bietenhard's Bern German NT (non-free, local only) | Genesis, Ruth, Psalms, Jonah, Exodus 1; Ephesians, John |
-| `export/jam/jam_BSB/` | Jamaican Creole | Di Jamiekan Nyuu Testiment (non-free, local only) | Genesis 1 |
+| `export/dan/dan_BSB/` | Danish, continuing Den Frie Bibel (CC0) | Den Frie Bibel | 429 Tanakh chapters: with Den Frie Bibel the Tanakh is complete |
+| `export/ch-de-be/ch-de-be_BSB/` | Bern German (Bärndütsch) | Bietenhard's Bern German NT (non-free, local only) | the whole Tanakh (929 chapters); Ephesians, John |
+| `export/pfl/pfl_BSB/` | West Palatine | Dieter Zimmer's ELW (CC0 by permission) | the film readings and Open Bible Stories verses |
+| `export/de-at-wien/de-at-wien_BSB/` | Viennese | Teuschl, Sedlaczek (non-free, local only) | Matthew, Psalms 1 and 23; the film readings and Open Bible Stories verses |
+| `export/jam/jam_BSB/` | Jamaican Creole | Di Jamiekan Nyuu Testiment (non-free, local only) | the film readings and Open Bible Stories verses |
 
-Languages the model doesn't know (Kuni, Zinza, …) are worked on in bcv-commons/make-tanakh-grammar, not here.
+**Story runs.** For languages with an NT but no complete Tanakh we draft the Tanakh verses that two story sets
+read: the film *The Covenant* (410 readings) and Open Bible Stories (585 more verses). Verses an edition of the
+language already has are left out.
+
+| State | Projects |
+|---|---|
+| Film and Open Bible Stories complete | acm aeb apd auh ava ayp bfy bgq bqi cwe de-at-wien de-kurpf de-opf dhd dik dty ffm frs fuf fuh fuq gbm glk jam nmq pfl ruf sbs sdh stq tap wmw yom ziw |
+| Film readings done; Open Bible Stories queued | ahr bcc hae kbd kfy krj lez ljp luz mag mai max mey mfe mtr mup pga qxq rki rkt rmn sah sas sck sgj syl tcy thl tly vah xal xmm |
+| Not drafted yet | adx, de-markgr, de-meckl, de-sieg |
+
+Nine of the complete ones are Bantu languages: Aushi `auh`, Kwere `cwe`, Luguru `ruf`, Mwani `wmw`, Nambya `nmq`,
+Subiya `sbs`, Taabwa `tap`, Yombe `yom` and Zigula `ziw`.
+
+Languages the model doesn't know (Kuni `kvg`, Zinza `zin`, …) are bcv-commons/make-tanakh-grammar's, not ours; their
+data stays here only until grammar has it.
 
 Each project has its drafts (`<code>/<code>NNN.txt` with notes, footnotes and word alignment `.align`), its language
 store (`profile/`), its wiki (`wiki/`), `STATUS.md` and `CREDITS.md`. The editions' texts are not in git; non-free
 ones stay on the maintainer's machine, and work derived from them that may not be public goes to `local_output/`
 (never in git).
 
-**Website:** the projects are published from the `site` branch (`scripts/build_site.py`, `scripts/deploy_site.py`;
-[`docs/website.md`](docs/website.md)): every draft marked as a draft, the language memory, the credits.
+## Publishing
 
-## Working here
+Drafts are published only to **[global-tanakh](https://github.com/global-tanakh)**, one CC0 repo per language
+(`scripts/publish_repo.py`, [`docs/publishing.md`](docs/publishing.md)). From this repo so far:
 
-The tools and their guide are the template's: [`docs/workflow.md`](docs/workflow.md),
-[`docs/onboarding.md`](docs/onboarding.md), and `CLAUDE.md` for Claude Code. Tool changes are not made in this copy's
-`scripts/`: a fix goes to the template as a patch, a new tool is coordinated with the template and goes to it as a
-delivery (built here or in bcv-commons/make-tanakh-grammar), and both come back with the next merged tag.
-Template updates: `git fetch template --tags`, then merge the tag (`RELATIONS.md`, section 7: the checks after each
-merge).
+| Language | Repo |
+|---|---|
+| Danish | [global-tanakh/dan](https://github.com/global-tanakh/dan) |
+| Bern German | [global-tanakh/gsw-be](https://github.com/global-tanakh/gsw-be) |
+| West Palatine | [global-tanakh/pfl](https://github.com/global-tanakh/pfl) |
+| Viennese | [global-tanakh/bar-wien](https://github.com/global-tanakh/bar-wien) |
+
+**To read them:** [bibel.wiki](https://bibel.wiki), for example [Joshua 2 in West
+Palatine](https://bibel.wiki/pfl-x-tanakh/b/jos/2).
+
+**To correct them:** open an issue or a pull request in the language's global-tanakh repo, not here. Its
+`CONTRIBUTING.md` says how.
+
+The language analysis (store, wiki, notes) goes to the Hugging Face dataset `bcv-commons/language-analysis`
+(`scripts/publish_hf.py`). Org, dataset and publisher are set in `publish.yaml`, each project's repo name and tag in
+its `project.yaml` (`publish:`).
+
+Of a project, only `project.yaml` and `style_guide.md` enter this repo's git (`.gitignore`). The drafts of `dan`,
+`ch-de-be` and part of `jam` are still tracked from before; they leave git once published. The old website on the
+`site` branch no longer receives drafts.
 
 ## Layout
 
@@ -46,9 +80,9 @@ orig/                                                                           
   grc/          Berean Greek Bible (BGB), the BSB's Greek    mat001.txt … (+ _notes.txt)
   grc-rp/       Robinson-Pierpont 2018, the MSB's Greek      mat001.txt … (+ _notes.txt)
   vrs/          Hebrew -> BSB verse numbering maps
-import/         existing translations, by licence (CC0/, CC-BY/, CC-BY-SA/, non-free/, ...)
+import/         existing translations, by licence (CC0/, CC-BY/, CC-BY-SA/, non-free/, CC-ND/, CC-NC/)
   <language>/<edition>/   edition.yaml + text/ (the text is fetched, not kept in git)
-export/         our drafts, public domain (CC0)
+export/         our drafts, public domain (CC0); only project.yaml and style_guide.md in git
   <language>/<lang>_BSB/  one project: project.yaml, status.yaml + STATUS.md, CREDITS.md
     <code>/     <code>NNN.txt, <code>NNN_notes.md, <code>NNN_footnotes.txt, style guide
     _eval/      test drafts and reports; _eval/local/ is not in git
@@ -57,6 +91,8 @@ docs/           onboarding, workflow, configuration, sources, licensing, formats
 scripts/        conversion, prompts, checks
 .claude/skills/ Claude Code skills
 download/       raw source files                                                       *
+publish.yaml    where drafts and analysis are published (global-tanakh, HF)
+local_output/   derived work that may not be public (never in git)
 ```
 
 `*` Not in git: `scripts/setup.py` downloads the sources at pinned versions and builds these folders. The
@@ -73,8 +109,9 @@ Requirements: Python 3 with PyYAML and `usfmtc`; numpy and scipy for the style c
 if installed, for better alignment lexicons (`scripts/align.py`; see `docs/onboarding.md`, *External tools*); pysword
 for the second-draft model's Greek source (`import/CC0/ell/vamvas/`).
 
-In [Claude Code](https://claude.com/claude-code), `CLAUDE.md` gives the rules and four skills guide the main tasks:
-`import-edition`, `new-project`, `learn-language` (a language the model doesn't know) and `draft-chapter`.
+In [Claude Code](https://claude.com/claude-code), `CLAUDE.md` gives the rules and five skills guide the main tasks:
+`import-edition`, `new-project`, `learn-language` (a language the model doesn't know), `draft-chapter` and
+`audit-store` (check a store's affixes).
 
 1. **Sources** (about a minute): `python3 scripts/setup.py`. For the Tanakh add the Hebrew clause layouts:
    `--heb bhsa,bcv-query`. BHSA (the default drafting layout) needs `text-fabric` and is for non-commercial use only.
@@ -86,6 +123,8 @@ In [Claude Code](https://claude.com/claude-code), `CLAUDE.md` gives the rules an
 4. **Draft a book:** `python3 scripts/make_prompt.py <project> <code> --book` prints the prompt for one book agent.
    It drafts the chapters one after another and checks each with `scripts/chapter_check.py`. The `draft-chapter`
    skill runs this.
+5. **Publish:** `python3 scripts/publish_repo.py <project> --repo <clone>` is a dry run against the language's
+   global-tanakh clone; `--apply` commits there, and you push.
 
 Once per clone, before your first commit: `git config core.hooksPath .githooks` (runs the double check).
 

@@ -22,7 +22,7 @@ those are make-tanakh-grammar's (user 2026-11-27; their data leaves this repo on
 
 ## 3. What it takes from the others, and how that is pinned
 
-- **make-tanakh:** everything outside the projects, by merging `template/main` at a tag (now v0.14.0). The template's
+- **make-tanakh:** everything outside the projects, by merging `template/main` at a tag (the current one heads `CHANGELOG.md`). The template's
   demo projects `export/dan/dan_BSB` and `export/jam/jam_BSB` share their paths with this repo's full projects: at a
   merge, this repo's project files win; the template's other demo files come in.
   `README.md` is this repo's own (the work copy and its projects); at a merge it keeps this repo's version, and a
