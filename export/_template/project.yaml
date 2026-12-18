@@ -40,6 +40,15 @@ chapter_word: Chapter                # used in the ===Title, Chapter N=== header
 book_order: tanakh                   # the reading order: tanakh (default) | protestant | septuagint (docs/configuration.md)
 book_titles: {}                      # titles used in the chapter header, by BSB code (gen: …); default: the editions'
 
+# The head lines of every chapter: put the labels into the language before the first chapter, keep the five lines in this
+# order, and {file} and {date}. Publishing takes the status labels from them (docs/publishing.md).
+header:
+  - "!!<Status: draft>!!"
+  - "!!<Translation: machine draft from the original text ({file})>!!"
+  - "!!<Exegetical review: not yet done>!!"
+  - "!!<Literary review: not yet done>!!"
+  - "!!<Date of this version: {date}>!!"
+
 # Style guides for the prompt's contract (paths relative to the project folder), besides the
 # book's own <code>/<code>_style_guide.md: read for every book, or only when the book has none.
 style_guides: []

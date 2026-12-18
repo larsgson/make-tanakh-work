@@ -16,9 +16,9 @@ Reads docs/prompts/chapter_prompt.md (everything below the first '---' line),
 export/<project>/project.yaml and the import/<licence>/<language>/<edition>/edition.yaml files it
 names. See docs/configuration.md for the fields.
 """
-import datetime, os, re, sys
+import datetime, glob, os, re, sys
 from books import BY_CODE, CODE
-from project import edition, project, sources, must_quarantine, missing_texts, ROOT, project_dir, project_rel, derived_dir
+from project import DEFAULT_HEADER, edition, project, sources, must_quarantine, missing_texts, ROOT, project_dir, project_rel, derived_dir
 import quotes, vrs
 import register as RG  # noqa: E402
 
@@ -230,11 +230,14 @@ def main():
     hdr = p.get("header")
     if isinstance(hdr, dict):
         hdr = hdr.get("nt" if nt else "ot")
+    if not hdr and not any(re.fullmatch(r"[0-9a-z]{3}\d{3}\.txt", os.path.basename(f)) and f != os.path.join(pdir, code, f"{code}{nnn}.txt")
+                           for f in glob.glob(os.path.join(pdir, "???", "*.txt"))):
+        hdr = DEFAULT_HEADER                    # the project's first chapter: no earlier one to follow
     if hdr:
         lines = ", ".join(f"`{l.format(file=orig_path, date=date)}`" for l in hdr)
         header_rule = f"- **Header:** {lines}. {layout}"
     else:
-        header_rule = f"- **Header** as in the earlier chapters, dated {date}. {layout}"
+        header_rule = f"- **Header** as in the earlier chapters (the same lines and labels), dated {date}. {layout}"
     if code not in titles and p.get("book_title_rule"):
         header_rule += f" {p['book_title_rule']}"
     sm = p.get("style_model")

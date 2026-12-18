@@ -94,22 +94,23 @@ orig/                                                                           
   grc/          Berean Greek Bible (BGB), the BSB's Greek    mat001.txt … (+ _notes.txt)
   grc-rp/       Robinson-Pierpont 2018, the MSB's Greek      mat001.txt … (+ _notes.txt)
   vrs/          Hebrew -> BSB verse numbering maps
-import/         existing translations, by licence (CC0/, CC-BY/, CC-BY-SA/, non-free/, CC-ND/, CC-NC/)
+import/         existing translations, by licence (CC0/, CC-BY/, CC-BY-SA/, CC-NC/, CC-ND/, non-free/)
   <language>/<edition>/   edition.yaml + text/ (the text is fetched, not kept in git)
 export/         our drafts, public domain (CC0); only project.yaml and style_guide.md in git
   <language>/<lang>_BSB/  one project: project.yaml, status.yaml + STATUS.md, CREDITS.md
     <code>/     <code>NNN.txt, <code>NNN_notes.md, <code>NNN_footnotes.txt, style guide
     _eval/      test drafts and reports; _eval/local/ is not in git
+local_output/   derived work that may not be public, for its rights holder (docs/licensing.md)  *
 books.tsv       book codes, names, chapter counts
 docs/           onboarding, workflow, configuration, sources, licensing, formats, related repos, prompt templates
 scripts/        conversion, prompts, checks
 .claude/skills/ Claude Code skills
 download/       raw source files                                                       *
 publish.yaml    where drafts and analysis are published (global-tanakh, HF)
-local_output/   derived work that may not be public (never in git)
 ```
 
-`*` Not in git: `scripts/setup.py` downloads the sources at pinned versions and builds these folders. The
+`*` Not in git. `scripts/setup.py` downloads the sources at pinned versions and builds their folders;
+`local_output/` appears only when a project needs it. The
 `_notes.txt` files hold each Greek text's own notes (the BGB's footnotes; Robinson-Pierpont's differences from
 Nestle-Aland). All files use the **BSB book codes** (`gen`, `1ki`, `jhn`, …) plus a three-digit chapter number.
 
@@ -125,7 +126,7 @@ for the second-draft model's Greek source (`import/CC0/ell/vamvas/`).
 
 In [Claude Code](https://claude.com/claude-code), `CLAUDE.md` gives the rules and five skills guide the main tasks:
 `import-edition`, `new-project`, `learn-language` (a language the model doesn't know), `draft-chapter` and
-`audit-store` (check a store's affixes).
+`audit-store` (checks a language store's affixes on the words they split).
 
 1. **Sources** (about a minute): `python3 scripts/setup.py`. For the Tanakh add the Hebrew clause layouts:
    `--heb bhsa,bcv-query`. BHSA (the default drafting layout) needs `text-fabric` and is for non-commercial use only.
@@ -138,9 +139,14 @@ In [Claude Code](https://claude.com/claude-code), `CLAUDE.md` gives the rules an
    It drafts the chapters one after another and checks each with `scripts/chapter_check.py`. The `draft-chapter`
    skill runs this.
 5. **Publish:** `python3 scripts/publish_repo.py <project> --repo <clone>` is a dry run against the language's
-   global-tanakh clone; `--apply` commits there, and you push.
+   global-tanakh clone; `--apply` commits there, and you push. A new language's repo gets its first content with
+   `--init --repo <new folder>` ([`docs/publishing.md`](docs/publishing.md)).
 
 Once per clone, before your first commit: `git config core.hooksPath .githooks` (runs the double check).
+
+**Stories:** `python3 scripts/stories.py build <story> --project <project>` puts together the verses a story reads, in
+its order, from a project's drafts. `python3 scripts/setup.py --only stories` fetches the reading list of the Open
+Bible Stories: [`docs/stories.md`](docs/stories.md).
 
 ## Licence
 

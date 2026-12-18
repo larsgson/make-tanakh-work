@@ -4,6 +4,11 @@ template/FORMAT.md): gate, convert, screen, compare with the clone, plan; --appl
 Nothing is pushed: the publisher pushes (docs/publishing.md).
 
     python3 scripts/publish_repo.py <project> --repo <clone> [--books gen,exo] [--report F] [--apply]
+    python3 scripts/publish_repo.py <project> --init --repo <new folder> [--review <checkout>] [--apply]
+
+**--init** makes the folder for a language repository that is still empty (FORMAT.md 11): make-tanakh-review's `template/` at
+its last commit, with the language's name and code filled in, `.tanakh/language.json` and `.tanakh/template.json`, one
+commit on `main` and the branch `approved` at it. Then publish into it as into any clone. The steps of a publish:
 
 1. **Gate** (refusals end the run, or leave a chapter out):
    - the project's folder: `export/CC-NC/` and `local_output/` never publish;
@@ -33,7 +38,7 @@ Nothing is pushed: the publisher pushes (docs/publishing.md).
    --apply nothing is written. Push yourself: the command is printed, with the branches written.
 
 A book whose testament has no layout revision in the clone's `.tanakh/layout.json` is left out."""
-import argparse, collections, datetime, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.request
+import argparse, collections, datetime, hashlib, io, json, os, re, subprocess, sys, tarfile, unicodedata, urllib.request
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.environ.get("MAKE_TANAKH_ROOT") or CODE)
@@ -447,7 +452,8 @@ def convert(pname, cfg, code, ch, rev, labels, forms, existing_md=None):
              stem + ".align": f"{FA.HEAD}\n# text {h}\n" + "".join(arows),
              stem + ".units": f"# units: aligned; layout bcv-commons/{LAYOUTS[testament]}@{rev}; token ranges of the standard tokeniser\n# text {h}\n" + "".join(urows),
              stem + ".notes": f"# notes: verse, kind, anchor token, text\n# text {h}\n" + "".join(nrows)}
-    return files, {"verses": by_v, "partial": partial, "problems": problems, "status": status, "units": urows}
+    return files, {"verses": by_v, "partial": partial, "problems": problems, "status": status, "units": urows,
+                   "other_labels": [x for x in lab if x not in labels]}
 
 
 def run_file(cfg, BOOK, ch, status, screen, code_rev, register):
@@ -629,6 +635,7 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
     register = register_sum(pname)
     forms = collections.defaultdict(collections.Counter)
     out, comparisons, in_repo_elsewhere = {}, 0, [0]
+    other_labels = collections.Counter()
     for code, ch in chapters_of(pname, None):
         BOOK, ref, t = code.upper(), f"{code.upper()} {ch}", BY_CODE[code][2]
         rev = revs.get(t)
@@ -669,6 +676,7 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
             files[f".tanakh/runs/{BOOK}_{ch:03d}.json"] = json.dumps(
                 run_file(cfg, BOOK, ch, info["status"], screen, code_rev, register), indent=1, ensure_ascii=False) + "\n"
             res["new"].append(ref); out[ref] = ("new", files)
+            other_labels.update(info["other_labels"])
         elif all(old.get(x[len(f"{BOOK}/{BOOK}_{ch:03d}"):]) == t for x, t in files.items()):
             res["same"].append(ref)
         else:
@@ -680,6 +688,10 @@ def plan(pname, repo, books=None, skip_check=False, cfg_file=None):
                 files[f".tanakh/runs/{BOOK}_{ch:03d}.json"] = json.dumps(   # a re-draft: a new run; sidecars only: the run stays
                     new_run, indent=1, ensure_ascii=False) + "\n"
             res["changed"].append({"chapter": ref, "files": what, "text": text_changed}); out[ref] = ("changed", files)
+    if other_labels:
+        res["notes"].append("head lines whose label is not a status label, so not published: "
+                            + ", ".join(f"{x!r} ({n} new chapters)" for x, n in other_labels.most_common())
+                            + " (publish.status_labels, or the drafts' head lines)")
     res["screen"] = {"editions": [e for e, _ in eds], "comparisons": comparisons, "mark": screen["verbatim"]}
     published = len(res["new"]) + len(res["same"]) + len(res["changed"]) + in_repo_elsewhere[0]
     derived = {}
@@ -764,9 +776,104 @@ def apply(repo, res, cfg, todo):
     return msgs, push
 
 
+# ------------------------------------------------------------------ the first fill of a language repository (--init)
+
+def https_url(url):
+    """a git remote -> its https address without .git"""
+    m = re.match(r"(?:ssh://)?git@([^:/]+)[:/](.+)$", url)
+    return re.sub(r"(\.git)?/?$", "", f"https://{m[1]}/{m[2]}" if m else url)
+
+
+def init_plan(pname, repo, cfg, review):
+    """-> (refusals, {name, language, template, origin}) of a first fill; nothing is written"""
+    b, bad = cfg["block"], gate(pname, cfg, skip_check=True)
+    if os.path.exists(repo):
+        bad.append(f"{repo} exists; --init makes a new folder")
+    lang = {"code": cfg["code"]}
+    if b.get("variety"):
+        lang["variety"] = b["variety"]
+    lang["name"] = b.get("name") or cfg["project"].get("language_name")
+    if not lang["name"]:
+        bad.append("the language's English name is missing: set publish.name")
+    if b.get("native"):
+        lang["native"] = b["native"]
+    if b.get("variety") and not b.get("bcp47"):
+        bad.append("a dialect's official tag can't be derived: set publish.bcp47 (FORMAT.md 11)")
+    lang["bcp47"] = b.get("bcp47") or cfg["code"]
+    info = {"language": lang, "origin": f"git@github.com:{cfg['org']}/{b['repo']}.git"}
+    review = os.path.abspath(os.path.join(ROOT, os.path.expanduser(review))) if review else None
+    if not review or not os.path.isdir(review):
+        return bad + [f"no make-tanakh-review checkout at {review or '(not set)'}: --review, or review: in publish.yaml"], info
+    commit = git(review, "log", "-1", "--format=%H", "--", "template", check=False)
+    if not commit:
+        return bad + [f"{review}: no committed template/ folder"], info
+    if not git(review, "branch", "-r", "--contains", commit, check=False):
+        bad.append(f"{review}: the template's commit {commit[:12]} is not on its remote yet; template.json would name a commit nobody can open")
+    if "LANG_NAME" not in git(review, "show", f"{commit}:template/README.md", check=False):
+        bad.append("the template's README.md has no LANG_NAME to fill in (has the template changed?)")
+    info.update(review=review, template={"repo": https_url(git(review, "remote", "get-url", "origin", check=False)),
+                                         "commit": commit, "copied": datetime.date.today().isoformat()})
+    return bad, info
+
+
+def remote_state(origin):
+    """'filled' (it has branches), 'empty', or 'unreachable' (not created yet, or no access)"""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10")
+    r = subprocess.run(["git", "ls-remote", "--heads", origin], capture_output=True, text=True, env=env)
+    return "unreachable" if r.returncode else "filled" if r.stdout.strip() else "empty"
+
+
+def init_repo(repo, cfg, info):
+    """the folder from the template's commit (never from uncommitted files), filled in; one commit, main and approved"""
+    commit = info["template"]["commit"]
+    tar = subprocess.run(["git", "-C", info["review"], "archive", "--format=tar", f"{commit}:template"], check=True, capture_output=True).stdout
+    os.makedirs(repo)
+    with tarfile.open(fileobj=io.BytesIO(tar)) as t:
+        t.extractall(repo, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+    for f, a, b in (("README.md", "LANG_NAME", info["language"]["name"]), ("CODEOWNERS", "LANG_CODE", cfg["block"]["repo"])):
+        p = os.path.join(repo, f)
+        if os.path.exists(p):
+            s = open(p, encoding="utf-8").read()
+            open(p, "w", encoding="utf-8").write(s.replace(a, b))
+    write(repo, {f".tanakh/{k}.json": json.dumps(info[k], ensure_ascii=False, indent=2) + "\n" for k in ("language", "template")})
+    git(repo, "init", "-q"); git(repo, "symbolic-ref", "HEAD", "refs/heads/main")
+    git(repo, "remote", "add", "origin", info["origin"])
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", f"The {info['language']['name']} text repository, from the make-tanakh-review template ({commit[:7]})")
+    git(repo, "branch", "approved")
+
+
+def init_main(a, repo):
+    cfg = config(a.project, a.config)
+    status_labels(cfg)                         # needed by the publish that follows: ask for them now
+    bad, info = init_plan(a.project, repo, cfg, a.review or cfg.get("review"))
+    state = None if bad else remote_state(info["origin"])
+    if state == "filled":
+        bad.append(f"{info['origin']} already has branches: clone it and publish into the clone")
+    if bad:
+        print(f"{a.project}: refused, no folder made:")
+        for r in bad:
+            print("  -", r)
+        sys.exit(1)
+    print(f"{a.project} -> {repo} (origin {info['origin']})")
+    print("  language.json:", json.dumps(info["language"], ensure_ascii=False))
+    print("  template.json:", json.dumps(info["template"]))
+    if state == "unreachable":
+        print("  note: the repository is not on GitHub yet, or can't be reached from here; create it before you push "
+              "(make-tanakh-review: tools/new_languages.sh)")
+    if not a.apply:
+        print("dry run: nothing written (--apply makes the folder and its first commit)")
+        return
+    init_repo(repo, cfg, info)
+    print(f"made, with main and approved at {git(repo, 'rev-parse', '--short=12', 'HEAD')}. Next, the chapters (a dry run first):\n"
+          f"  python3 scripts/publish_repo.py {a.project} --repo {repo}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("project"); ap.add_argument("--repo", required=True, help="a clone of the language repository")
+    ap.add_argument("--init", action="store_true", help="make --repo, a new folder, for a language repository that is still empty")
+    ap.add_argument("--review", help="with --init: a make-tanakh-review checkout (default: review: in publish.yaml)")
     ap.add_argument("--books", help="book codes, comma-separated")
     ap.add_argument("--report", help="write the plan here (JSON; references and figures, no text)")
     ap.add_argument("--apply", action="store_true", help="write and commit in the clone (never pushed)")
@@ -774,6 +881,8 @@ def main():
     ap.add_argument("--skip-check", action="store_true", help=argparse.SUPPRESS)   # tests only
     a = ap.parse_args()
     repo = os.path.abspath(os.path.expanduser(a.repo))
+    if a.init:
+        return init_main(a, repo)
     res, cfg, todo = plan(a.project, repo, set(a.books.split(",")) if a.books else None, a.skip_check, a.config)
     if a.report:
         json.dump(res, open(a.report, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

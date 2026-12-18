@@ -4,6 +4,20 @@ Tags are `vMAJOR.MINOR.PATCH`. A work copy merges a tag; make-tanakh-grammar pin
 Each entry has a **Format changes** section for the stable formats listed in `docs/related-repos.md`, section 4:
 what changed and how existing files move over. Before 1.0 a breaking format change raises the minor version.
 
+## v0.17.0
+
+- **`publish_repo.py --init`: the first fill of a new language repository** (make-tanakh-work's request, 2026-12-18, after 14
+  languages filled with a one-off script). It makes a new folder from make-tanakh-review's `template/` at its last pushed
+  commit: name and code filled in, `language.json`, `template.json`, one commit on `main`, and `approved` at it. A dry run
+  unless `--apply`; nothing is pushed. New fields: `publish.name` and `publish.native` in `project.yaml`, `review` in `publish.yaml`.
+- **The same head lines in every chapter.** The wizard writes the five lines as `header:` into a new project, and a first
+  chapter without `header:` gets them in its prompt (before, it was told to follow earlier chapters that don't exist).
+  Publishing takes the status labels from `header:`, so new projects need no `status_labels`. `publish_repo.py` notes head
+  lines of new chapters whose label is no status label.
+- README: publishing, the stories, the `audit-store` skill, the layout.
+
+**Format changes:** none. Existing projects keep their head lines.
+
 ## v0.16.1
 
 - **`publish_repo.py`: no rewrites for volatile fields** (make-tanakh-work, commit 29ee565; global-tanakh/pfl#1 showed 69

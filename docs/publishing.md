@@ -6,6 +6,7 @@ notes) to the publisher's own Hugging Face dataset. Everything built from an edi
 (`docs/licensing.md`). Two tools, both a dry run unless `--apply`:
 
     python3 scripts/publish_repo.py <project> --repo <clone of the language repository> [--books gen,exo] [--report F] [--apply]
+    python3 scripts/publish_repo.py <project> --init --repo <new folder> [--review <checkout>] [--apply]
     python3 scripts/publish_hf.py <project> [--apply]
 
 ## Configuration
@@ -13,7 +14,7 @@ notes) to the publisher's own Hugging Face dataset. Everything built from an edi
 Every name of an owner comes from the work copy, never from the template:
 
 - **`publish.yaml`** at the work copy's root (`publish.yaml.example`): `org` (the GitHub organisation of the language
-  repositories), `hf_dataset` (`<owner>/<name>`, the publisher's dataset), `hf_private` (default `false`), and
+  repositories), `hf_dataset` (`<owner>/<name>`, the publisher's dataset), `hf_private` (default `false`), `review` (a make-tanakh-review checkout, for `--init`), and
   `publisher` (`login`: the GitHub account that publishes, `name`, `url`).
 - **`publish:`** in each `project.yaml`:
 
@@ -22,6 +23,8 @@ Every name of an owner comes from the work copy, never from the template:
     repo: gsw-be              # <code> or <code>-<variety>, the repository's name
     code: gsw                 # ISO 639-3 (default: the first part of `language`)
     variety: be               # a dialect's place tag, 2 to 8 lower-case letters or digits (ours, not a BCP 47 subtag)
+    name: Bernese Swiss German   # English, naming the dialect; used by --init (default: `language_name`)
+    native: Bärndütsch        # the language's own name, used by --init; left out while unknown
     bcp47: gsw-CH-u-sd-chbe   # the official tag, written only when the repository's language.json has none (FORMAT.md 11)
     status_labels: [...]      # the five status labels in the language (default: the labels of `header`, or `header.ot` / `header.nt`)
     footnote_kind: E          # the .notes kind of reader footnotes (T, E, H, N; default E)
@@ -30,6 +33,18 @@ Every name of an owner comes from the work copy, never from the template:
   ```
 
 - **Tokens** only from the work copy's `.env` (`HF_TOKEN`; git-ignored). `publish_repo.py` needs none: it never pushes.
+
+## A new language repository
+
+1. **Create it on GitHub**, empty, with its topics and branch rules: make-tanakh-review's `tools/new_languages.sh <repo>`.
+2. **`publish_repo.py <project> --init --repo <new folder>`** shows what it would write; `--apply` makes the folder:
+   make-tanakh-review's `template/` at its last commit (from git, so uncommitted files never get in), the language's name
+   in `README.md` and the repository's in `CODEOWNERS`, `.tanakh/language.json` and `.tanakh/template.json`; one commit on
+   `main`, and `approved` at it. It refuses a folder that exists, a repository that already has branches, a template commit
+   that isn't on its remote, and a dialect without `publish.bcp47`. For a plain language the tag defaults to the ISO 639-3
+   code; set `bcp47` where the language has a two-letter code (`da` for `dan`).
+3. **Publish into the folder** as into any clone (below), check it with its own `.github/check/`, and push `main` and
+   `approved`.
 
 ## publish_repo.py
 

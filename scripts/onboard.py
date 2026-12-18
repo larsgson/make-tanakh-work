@@ -601,6 +601,11 @@ def write_project(pdir, fields, books, overlap):
         f"book_order: {fields.get('book_order') or DEFAULT_ORDER}             # tanakh | protestant | septuagint (docs/configuration.md)",
         "# book_titles: {gen: …}   # titles for books the editions don't have; the others come from the edition",
         "",
+        "# The head lines of every chapter. Their labels may be put into the language (before the first chapter): keep the five",
+        "# lines in this order, and {file} and {date}. Publishing takes the status labels from them (docs/publishing.md).",
+        "header:",
+        *(f"  - {json.dumps(l, ensure_ascii=False)}" for l in P.DEFAULT_HEADER),
+        "",
         "rules:",
         "  - \"**Divine names:** (decide with the team: YHWH, Adonai YHWH, Elohim, El Shaddai)\"",
     ]

@@ -123,6 +123,47 @@ def test_apply_fresh_clone():
         assert push == ["main", "approved"] and g(t, "rev-parse", "approved") == g(t, "rev-parse", "main"), (push, msgs)
 
 
+def test_init():
+    """--init: the committed template (no uncommitted files), filled in, with main and approved; then --apply works on it"""
+    g = lambda d, *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True).stdout.strip()
+    who = {f"GIT_{r}_{k}": "t@t" for r in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")}
+    old_env, old_gate = {k: os.environ.get(k) for k in who}, PR.gate
+    os.environ.update(who); PR.gate = lambda *a, **k: []
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            bare, rev, new = (os.path.join(t, x) for x in ("review.git", "review", "xyz-ab"))
+            subprocess.run(["git", "init", "-q", "--bare", bare], check=True); subprocess.run(["git", "clone", "-q", bare, rev], check=True, capture_output=True)
+            PR.write(rev, {"template/README.md": "# Drafts (LANG_NAME)\n", "template/CODEOWNERS": "# @o/LANG_CODE\n", "template/.tanakh/layout.json": "{}\n"})
+            g(rev, "add", "-A"); g(rev, "commit", "-q", "-m", "template")
+            cfg = {"org": "o", "code": "xyz", "project": {"language_name": "Xyzish"}, "publisher": {"login": "p"},
+                   "block": {"repo": "xyz-ab", "variety": "ab"}}
+            bad, _ = PR.init_plan("p", new, cfg, rev)
+            assert len(bad) == 2 and "bcp47" in bad[0] and "not on its remote" in bad[1], bad
+            g(rev, "push", "-q", "origin", "HEAD:main")
+            open(os.path.join(rev, "template", "stray.txt"), "w").write("not committed")
+            cfg["block"].update(name="Abish Xyz", native="Äbisch", bcp47="xyz-x-ab")
+            bad, info = PR.init_plan("p", new, cfg, rev)
+            assert not bad, bad
+            PR.init_repo(new, cfg, info)
+            read = lambda f: open(os.path.join(new, f), encoding="utf-8").read()
+            assert read("README.md") == "# Drafts (Abish Xyz)\n" and read("CODEOWNERS") == "# @o/xyz-ab\n"
+            assert not os.path.exists(os.path.join(new, "stray.txt"))
+            assert json.loads(read(".tanakh/language.json")) == {"code": "xyz", "variety": "ab", "name": "Abish Xyz", "native": "Äbisch", "bcp47": "xyz-x-ab"}
+            assert json.loads(read(".tanakh/template.json"))["commit"] == g(rev, "rev-parse", "HEAD")
+            assert g(new, "remote", "get-url", "origin") == "git@github.com:o/xyz-ab.git" and not g(new, "status", "--porcelain")
+            _, push = PR.apply(new, {"new": [], "changed": []}, cfg, {"chapters": {}, "derived": {".tanakh/glosses.json": "{}\n"}})
+            assert push == ["main", "approved"], push
+            assert "exists" in PR.init_plan("p", new, cfg, rev)[0][0]
+    finally:
+        PR.gate = old_gate
+        for k, v in old_env.items():
+            os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
+    assert PR.https_url("git@github.com:a/b.git") == PR.https_url("https://github.com/a/b.git") == "https://github.com/a/b"
+    import project
+    assert PR.status_labels({"block": {}, "project": {"header": project.DEFAULT_HEADER}}) == [
+        "Status", "Translation", "Exegetical review", "Literary review", "Date of this version"]
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

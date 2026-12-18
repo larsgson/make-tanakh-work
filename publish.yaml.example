@@ -3,6 +3,7 @@
 org: <github-organisation-of-the-language-repositories>
 hf_dataset: <hf-owner>/language-analysis
 hf_private: false
+review: ../make-tanakh-review   # a checkout of it (from this folder), for publish_repo.py --init
 publisher:
   login: <github-login-that-publishes>
   name: <name of this work copy>

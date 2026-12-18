@@ -2,6 +2,7 @@
 org: global-tanakh
 hf_dataset: bcv-commons/language-analysis
 hf_private: false
+review: ../make-tanakh-review   # a checkout of it, for publish_repo.py --init
 publisher:
   login: larsgson
   name: make-tanakh-work

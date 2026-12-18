@@ -41,6 +41,16 @@ BASIS = {
     "tr": ("orig/grc-rp", "reference/MSB"),
 }
 
+# The five head lines of a chapter file (maturity, translation, exegesis, literary, date, in this order: publish_repo.py takes
+# the status labels from them). onboard.py writes them into a new project; a first chapter without `header:` gets them too.
+DEFAULT_HEADER = [
+    "!!<Status: draft>!!",
+    "!!<Translation: machine draft from the original text ({file})>!!",
+    "!!<Exegetical review: not yet done>!!",
+    "!!<Literary review: not yet done>!!",
+    "!!<Date of this version: {date}>!!",
+]
+
 
 def load_yaml(path):
     with open(path, encoding="utf-8") as f:

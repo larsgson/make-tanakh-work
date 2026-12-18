@@ -77,7 +77,7 @@ with `role: revise` must be CC0; `scripts/project.py` refuses any other.
 | `style_model` | files read as the style model while the project has no finished chapters |
 | `quotes`, `chapter_word`, `book_titles` | presentation in the chapter files |
 | `book_title_rule` | sentence added when the book has no title (none in `book_titles` or a style edition's `===Title, …===` line) |
-| `header` | header lines of a chapter file, `{file}` and `{date}` filled in; a list or `{ot: [...], nt: [...]}` |
+| `header` | header lines of a chapter file, `{file}` and `{date}` filled in; a list or `{ot: [...], nt: [...]}`. Five lines, in the order of the status fields (maturity, translation, exegesis, literary, date): `publish_repo.py` takes the status labels from them. `onboard.py` writes the default lines; without `header`, the first chapter gets the default and later ones follow the earlier chapters |
 | `footnotes` | `false`: no footnotes (default `true`) |
 | `footnotes_header` | header lines of a footnote file |
 | `notes_structure` | structure of the notes file, replacing the prompt's default |
@@ -87,7 +87,7 @@ with `role: revise` must be CC0; `scripts/project.py` refuses any other.
 | `team_name` | the team the site's status strip names, without "the" ("Jamaican Bible review team"): "not yet checked or approved by the Jamaican Bible review team"; default "<language> language team" |
 | `publish_statement` | statement recorded on publishing, with `{by}` and `{date}` (`scripts/status.py publish`) |
 | `site` | `false`: the project is left off the website |
-| `publish` | the language repository and how to publish to it: `repo`, `code`, `variety`, `bcp47`, `status_labels`, `footnote_kind`, `model`, `drafted_in_quarantine` (`docs/publishing.md`); the work copy's names in `publish.yaml` |
+| `publish` | the language repository and how to publish to it: `repo`, `code`, `variety`, `name`, `native`, `bcp47`, `status_labels`, `footnote_kind`, `model`, `drafted_in_quarantine` (`docs/publishing.md`); the work copy's names in `publish.yaml` |
 | `sfm` | fields of the style edition's `sfm:` block (above) to set otherwise for this project's SFM export (`heading: s`, `versification: hebrew`) |
 
 ## Textual basis
