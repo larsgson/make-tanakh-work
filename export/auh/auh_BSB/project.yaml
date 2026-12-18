@@ -1,0 +1,49 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: auh
+language_name: Aushi
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Bemba
+familiarity: partial
+
+
+based_on: null
+style_from: [auh-abt-auh]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/auh/auh_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles:                   # books the edition lacks; built in the corpus's words (wiki: names; questions 2)
+  gen: UKUTAMPA
+  exo: UKUFUMA
+  lev: ABALEBI
+  num: IMPENDWA
+  deu: AMAFUNDE
+  jos: YOSHUA
+  jdg: ABAPINGUSHI
+  1sa: 1 SAMWELI
+  2sa: 2 SAMWELI
+  1ki: 1 BASHAMFUMU
+  2ki: 2 BASHAMFUMU
+  1ch: 1 IMILANDU
+  2ch: 2 IMILANDU
+  ezr: EZRA
+  neh: NEHEMIYA
+  psa: AMALUMBO
+  isa: ISAYA
+  jer: YELEMIYA
+
+rules:
+  - "**Divine names:** as the edition's NT writes them: YHWH = Shikulu (kyrios quoting YHWH: MAT 4:7, 22:37; Shikulu 81x), Elohim = Lesa (145x); YHWH Elohim and Adonai YHWH = Shikulu Lesa; 'YHWH your God' = Shikulu Lesa obe (sg) / wenu (pl) (MAT 22:37); El Shaddai = Lesa wa Maka Yonse (built); 'of YHWH' = wakwa / kyakwa / lyakwa Shikulu (MAT 2:13)."
+  - "**Spelling:** Aushi as ABT-AUH writes it, never Bemba: no c (class 7 iki-/ikya-/kya-: ikintu, ikyalo, kyonse), l for r, 'my' = -angi (wangi), 2pl object -mi- (nkomyeba), progressive -ko- (akokita), 'when' = ulo."
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: auh
+  code: auh
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date]

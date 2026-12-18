@@ -1,0 +1,58 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: yom
+language_name: Yombe
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Kongo
+familiarity: partial
+
+
+based_on: null
+style_from: [yom-bib]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/yom/yom_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+# titles for books the editions don't have (wiki: decisions): the edition's NT names no Tanakh book except "buku yi
+# Moyize" (MRK 12:26) and numbers books as "1 KOLINTO"; so the books of Moses are numbered, the others transliterated.
+book_titles:
+  gen: 1 Moyize
+  exo: 2 Moyize
+  lev: 3 Moyize
+  num: 4 Moyize
+  deu: 5 Moyize
+  1ki: 1 Mintinu
+  2ki: 2 Mintinu
+  1ch: 1 Mambu ma Bilumbu
+  2ch: 2 Mambu ma Bilumbu
+  ezr: Ezela
+  neh: Nehemiya
+  psa: Minkunga
+  isa: Ezayi
+  jer: Yelemi
+
+rules:
+  - "**Divine names** (as the edition writes them; store term:yhwh, term:elohim): YHWH = Yave, as in the edition's
+    Psalms (697x; e.g. PSA 23:1); the NT writes Pfumu for κύριος, also where it quotes YHWH (MRK 12:29-30, MAT 4:7):
+    an NT quotation taken over keeps its wording but with Yave for YHWH. Elohim = Nzambi (other gods: zinzambi, ACT
+    7:40). YHWH Elohim = Yave Nzambi (PSA 72:18); 'YHWH your God' = Yave Nzambi aku (after Pfumu Nzambi aku, MAT
+    4:7). Adonai = Pfumu (a human lord: pfumu ama); Adonai YHWH = Pfumu Yave. El Shaddai = Nzambi ngolo yoso (PSA
+    91:1); El Elyon = Nzambi yizangama (HEB 7:1)."
+  - "**Names:** as the edition's NT writes them (Abalahami, Isaki, Yakobi, Zozefi, Moyize, Aloni, Iseli, Falawo,
+    Ezipite, Kana, Sinayi); new ones by the store's name entries and the letter rules (r -> l, j -> z, a final
+    consonant takes -i)."
+  - "**Speech:** a quotation in narrative opens with ' : —' and has no closing mark (LUK 1:13); a quotation inside
+    speech or a citation takes “…” (MAT 4:7). Space before : ; ? ! as in the edition."
+# the alignment layer built on our text (lang.py layers): its links go into lang.py build
+lexeme_aligner: yom_bib
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: yom
+  code: yom
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date]

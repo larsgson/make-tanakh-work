@@ -1,0 +1,34 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: sbs
+language_name: Subiya
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Lozi
+familiarity: partial
+
+
+based_on: null
+style_from: [sbs-doo]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/sbs/sbs_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles: {gen: "Genese", exo: "Ekisode", lev: "Levitike", num: "Numeri", deu: "Deuteronomi", jos: "Joshua", jdg: "Vaatuli", 1sa: "1 Samuele", 2sa: "2 Samuele", 1ki: "1 Malena", 2ki: "2 Malena", 1ch: "1 Makwalo", 2ch: "2 Makwalo", ezr: "Ezira", neh: "Nehemiya", psa: "Masamu", isa: "Isaya", jer: "Jeremia"}   # the Kuhane NT names only "mwimbuka ya Mushe" (MRK 12:26), Isaya and Davida's psalms; the titles are built by the corpus letter rules (Greek -os/-is -> -e as in Keresite), a question for the team (wiki/questions.md 6)
+
+rules:
+  - "**Divine names (as the Kuhane NT writes them; team to confirm):** YHWH = Simwine (kyrios quoting YHWH: MRK 12:29-30; 668x in the NT); Elohim / theos = Ireeza (1,154x; never the variant Ireza); YHWH Elohim = Simwine Ireeza (MRK 12:30 Simwine Ireeza wako); Adonai YHWH = Simwine Ireeza; El Shaddai = Ireeza Wina Maata Onse (REV 4:8); El Elyon = Ireeza Yohitilize Kuhangama (HEB 7:1). A human king is mulena, kings malena (ACT 7:10 mulena wa Egepita; REV 21:24 Malena), never simwine."
+  - "**Spelling:** v, not b, for the bilabial (vantu, ava-, Jakovo, chitavelo); ch, ñ; verbs written as one word with their prefixes (chawamba, avazumini, munikufuyola); see the store's orthography_v and word_division."
+  - "**Narrative:** cha- + stem for the next event (chati, chawamba; 3pl chiva-), ava-...-i for a past report; future mu- (muni-, mwa-, mo-, mutu-, muva-); speech: <subject> chati kwali, “…”; quotation marks “ ” outside, ‘ ’ inside."
+# the alignment layer built on our text (lang.py layers): its links go into lang.py build
+lexeme_aligner: sbs_doo
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: sbs
+  code: sbs
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date of this version]

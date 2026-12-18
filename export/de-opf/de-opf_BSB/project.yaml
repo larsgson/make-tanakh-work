@@ -1,0 +1,50 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: bar
+language_name: Oberpfälzisch (North Bavarian)
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: German
+familiarity: partial
+
+
+based_on: null
+style_from: [opf-jhn]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/de-opf/de-opf_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "„“"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles:                   # the corpus cites the Tanakh as (Psalm 78,24), (Jesaja 54,13), (Jes 53,1), (Sach 9,9): the German Bible names, see wiki/names.md
+  gen: 1. Mose
+  exo: 2. Mose
+  lev: 3. Mose
+  num: 4. Mose
+  deu: 5. Mose
+  jos: Josua
+  jdg: Richter
+  1sa: 1. Samuel
+  2sa: 2. Samuel
+  1ki: 1. Könige
+  2ki: 2. Könige
+  1ch: 1. Chronik
+  2ch: 2. Chronik
+  ezr: Esra
+  neh: Nehemia
+  psa: Psalmen
+  isa: Jesaja
+  jer: Jeremia
+
+rules:
+  - "**Divine names:** YHWH = »da Herr« (acc./dat. »an Herrn«, »vom Herrn«; as the corpus writes κύριος in its Tanakh quotations: »im Namen des Herrn« JHN 12:13, »da Arm des Herrn« JHN 12:38; address »Herr!«); Elohim = »Gott« (Gott 43, Gottes 24); YHWH Elohim (Gen 2-3) = »Gott da Herr«; Adonai = »Herr«, Adonai YHWH = »Herr, mei Gott« in address; El Shaddai = »da allmächtige Gott« (built); El Elyon = »da höchste Gott« (built). The angel of the LORD = »da Engel vom Herrn« (wiki/questions.md)."
+  - "**Spelling:** the corpus's, as Oberpfälzisch: Johannes 3-13 writes it (niad, owa, wäi, äiza, blaous, houd, homm, Lem, Braoud, enk, d’ with ’ U+2019); never Standard German or Central Bavarian (Munich/Austrian: nicht, aber, jetzt, nur, ned, oiwei, Leb'n) where the corpus has its own Northern Bavarian form (`concord.py de-opf/de-opf_BSB forms`). A word the corpus lacks is built by the letter rules of the store (letter:*) and recorded as attested: by-rule."
+  - "**Narrative tense:** the perfect (»houd … gsagt«, »is … ganga«), woa/woan for 'was/were'; speech frames may be in the historical present (»Daou sagt …«), as the corpus narrates."
+publish:
+  repo: bar-opf
+  code: bar
+  variety: opf
+  bcp47: bar-DE-u-sd-deby-x-opf
+  status_labels: [Status, Translation, Exegetical review, Language review, Date of this version]

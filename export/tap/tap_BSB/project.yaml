@@ -1,0 +1,45 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: lev; first chapter: lev 1
+
+language: tap
+language_name: Taabwa
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Bemba
+familiarity: partial
+
+
+based_on: null
+style_from: [tap-twf]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/tap/tap_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles:                   # books the edition lacks; after the Bemba Bible's names, in Taabwa's spelling (wiki: names; questions 1)
+  lev: BALAWI
+  num: MPENDUA
+  deu: MAFUNDE
+  1ch: 1 MILANDU
+  jer: YEREMIA
+  jos: YOSHUA
+  jdg: BAPINGUZI
+  1sa: 1 SAMUELI
+  2sa: 2 SAMUELI
+  1ki: 1 MAKOLO
+  2ki: 2 MAKOLO
+  2ch: 2 MILANDU
+  psa: MALUMBO
+  isa: YESAYA
+
+rules:
+  - "**Divine names:** as the edition writes them (its Tanakh books): YHWH = Yawe (957x), Elohim = Leza (644x); YHWH Elohim with a possessive = Yawe Leza obe / wenu / wetu (EXO 20:2, AMO 9:15, EXO 5:3); Adonai YHWH = Yawe Kabezia Mpungu (AMO 1:8, 28x); El Shaddai = Leza wa Maka onse (GEN 17:1, EXO 6:3); 'of YHWH' = wakua / yakua / kyakua Yawe (the associative with -kua before a name)."
+  - "**The edition has no NT** (only Tanakh books): there are no NT quotations to take over; the edition's own Tanakh books are the models."
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: tap
+  code: tap
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date]

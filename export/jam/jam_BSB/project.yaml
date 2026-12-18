@@ -21,3 +21,9 @@ chapter_word: Chapter
 
 rules:
   - "**Divine names:** (decide with the team: YHWH, Adonai YHWH, Elohim, El Shaddai)"
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: jam
+  code: jam
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date]

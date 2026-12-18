@@ -53,7 +53,21 @@ Drafts are published only to **[global-tanakh](https://github.com/global-tanakh)
 | Danish | [global-tanakh/dan](https://github.com/global-tanakh/dan) |
 | Bern German | [global-tanakh/gsw-be](https://github.com/global-tanakh/gsw-be) |
 | West Palatine | [global-tanakh/pfl](https://github.com/global-tanakh/pfl) |
+| Kurpfälzisch | [global-tanakh/pfl-kurpf](https://github.com/global-tanakh/pfl-kurpf) |
 | Viennese | [global-tanakh/bar-wien](https://github.com/global-tanakh/bar-wien) |
+| Oberpfälzisch | [global-tanakh/bar-opf](https://github.com/global-tanakh/bar-opf) |
+| East Frisian Low Saxon | [global-tanakh/frs](https://github.com/global-tanakh/frs) |
+| Saterland Frisian | [global-tanakh/stq](https://github.com/global-tanakh/stq) |
+| Jamaican Creole | [global-tanakh/jam](https://github.com/global-tanakh/jam) |
+| Aushi | [global-tanakh/auh](https://github.com/global-tanakh/auh) |
+| Kwere | [global-tanakh/cwe](https://github.com/global-tanakh/cwe) |
+| Luguru | [global-tanakh/ruf](https://github.com/global-tanakh/ruf) |
+| Mwani | [global-tanakh/wmw](https://github.com/global-tanakh/wmw) |
+| Nambya | [global-tanakh/nmq](https://github.com/global-tanakh/nmq) |
+| Subiya | [global-tanakh/sbs](https://github.com/global-tanakh/sbs) |
+| Taabwa | [global-tanakh/tap](https://github.com/global-tanakh/tap) |
+| Yombe | [global-tanakh/yom](https://github.com/global-tanakh/yom) |
+| Zigula | [global-tanakh/ziw](https://github.com/global-tanakh/ziw) |
 
 **To read them:** [bibel.wiki](https://bibel.wiki), for example [Joshua 2 in West
 Palatine](https://bibel.wiki/pfl-x-tanakh/b/jos/2).

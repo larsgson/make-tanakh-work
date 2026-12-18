@@ -1,0 +1,34 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: isa; first chapter: isa 1
+
+language: ruf
+language_name: Luguru
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Swahili
+familiarity: partial
+
+
+based_on: null
+style_from: [ruf-lbv]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/ruf/ruf_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles: {jer: "Yeremiya", isa: "Isaya"}   # the LBV has no Jeremiah; its NT names the prophet Yeremiya (MAT 16:14, 27:9; 1x Yeremia, MAT 2:17)
+
+rules:
+  - "**Divine names (as the LBV writes them; team to confirm):** YHWH = IMNDEWA in capitals (LBV Tanakh 4,354x; also Luke's NT quotations); Elohim / theos = Imulungu (OT 3,411x, NT 2,362x); Adonai / kyrios = Imtwatsa (NT 525x; in the Tanakh 64x, mostly Adonai, also JOL 2:12). YHWH Elohim = IMNDEWA Imulungu (244x). The NT outside Luke writes Imtwatsa where it quotes YHWH (HEB 8:8); our Tanakh drafts keep the LBV Tanakh's IMNDEWA."
+  - "**Says the LORD (neum YHWH):** IMNDEWA kolonga (LBV Tanakh 34x; HEB 8:8 Imtwatsa kolonga); first-person closing: Nene IMNDEWA yanilonga apfo (AMO 4:6)."
+  - "**Spelling:** follow the LBV Tanakh: the negation is baye (Tanakh 3,028x; the NT writes bae)."
+# the alignment layer built on our text (lang.py layers): its links go into lang.py build
+lexeme_aligner: ruf_pbt
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: ruf
+  code: ruf
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date of this version]

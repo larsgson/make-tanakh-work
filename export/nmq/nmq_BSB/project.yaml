@@ -1,0 +1,32 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: nmq
+language_name: Nambya
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Shona
+familiarity: partial
+
+
+based_on: null
+style_from: [nmq-wft]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/nmq/nmq_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles: {gen: Genesisi, exo: Ekisodo, lev: Levitiko, num: Numeli, deu: Dutelonomi, 1ch: 1 Kilonikuli, ezr: Ezila, neh: Nehemiya, jer: Jelemiya, jos: Joshuwa, jdg: Batongi, 1sa: 1 Samuyeli, 2sa: 2 Samuyeli, 1ki: 1 Mashe, 2ki: 2 Mashe, 2ch: 2 Kilonikuli, psa: Jimbo, isa: Izaya}   # transliterations (r > l), wiki: decisions
+
+rules:
+  - "**Divine names:** YHWH = Tezi (as the NT quotes Deuteronomy: Tezi Mwali uwo, MAT 4:7, 4:10, 22:37; HEB 8:8 unodalo Tezi); Adonai = Tezi; Adonai YHWH = Tezi Mwali; YHWH Elohim = Tezi Mwali; Elohim = Mwali (singular concord: Mwali wakati); El Shaddai = Mwali Wamasimba (REV 4:8, 11:17); El Elyon = Mwali unkulugulu (HEB 7:1). Team to confirm (wiki questions 1)."
+  - "**Narrative:** first verb of a scene waka-/baka-, the next ones aka-/baka- (LUK 15:20); speech wakati kwaali / akati; quotes in “…”, inner ‘…’."
+  - "**Honorifics:** tate, amai take class-2 concord (tate babe, tate bakati)."
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: nmq
+  code: nmq
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date of this version]

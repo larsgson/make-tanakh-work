@@ -1,0 +1,51 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: stq
+language_name: Saterland Frisian
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: German
+familiarity: partial
+
+
+based_on: null
+style_from: [stq-nt]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/stq/stq_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "„“"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles:                  # Fort's NT and Psalms have none of these books; forms after the corpus's names (wiki/decisions.md)
+  gen: 1. Mose
+  exo: 2. Mose
+  lev: 3. Mose
+  num: 4. Mose
+  deu: 5. Mose
+  jos: Josua
+  jdg: Gjuchtere
+  1sa: 1. Samuel
+  2sa: 2. Samuel
+  1ki: 1. Keninge
+  2ki: 2. Keninge
+  1ch: 1. Chronik
+  2ch: 2. Chronik
+  ezr: Esra
+  neh: Nehemia
+  isa: Jesaja
+  jer: Jeremia
+
+rules:
+  - "**Divine names:** YHWH = »die Here« (declined: dän Here, fon dän Here; vocative »Here«), as Fort's Psalms and NT write it (Here 1,537x; Mt 4:7, Mk 12:29-30); Elohim = »God« without article (God 1,348x, genitive Goddes 525x), with an article only where the Hebrew is »the God of …« (die God fon Abraham, Mt 22:32); YHWH Elohim = »God die Here« (Ps 84:12; accusative/dative »God dän Here«); Adonai YHWH = »Here, min God« in address (Ps 71:5), »God, die Here« in statements (Ps 73:28; dative »God, dän Here«, Ps 71:16); YHWH Sabaoth = »die Here fon do Heerskoare« (Ps 84:2); El Shaddai = »die Almächtige« (Ps 91:1); Elyon = »die Hoogste« (Ps 91:1)."
+  - "**Spelling:** exactly as Fort writes it, with ä, œ, í, ó and Ú (Úre); never Standard German, Low German or East Frisian forms where the corpus has its own (wiki/orthography.md). The text files' glyphs º (= ë) and ˝ (= Í) are PDF artefacts: write ë and Í."
+  - "**Speech:** as Fort: after a colon with no quotation marks (kwaad: …); „…“ only for a quotation inside a speech or a word set apart."
+  - "**Poetry:** `//1` / `//2` lines where the BSB has poetry, in the style of Fort's Psalms."
+  - "**Headings** `==…==` in Saterland Frisian, short, as Fort's (Die goude Häider; Do bee Wege)."
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: stq
+  code: stq
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date]

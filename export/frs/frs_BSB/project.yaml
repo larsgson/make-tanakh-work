@@ -1,0 +1,50 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: frs
+language_name: East Frisian Low Saxon (Ostfriesisch Platt)
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: German
+familiarity: partial
+
+
+based_on: null
+style_from: [herlyn]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/frs/frs_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "„“"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles:                   # Herlyn cites the Tanakh as (1Mo 22,18), (Jes 8,23), (Ps 91,11): Luther's names, see wiki/names.md
+  gen: 1. Mose
+  exo: 2. Mose
+  lev: 3. Mose
+  num: 4. Mose
+  deu: 5. Mose
+  jos: Josua
+  jdg: Richters
+  1sa: 1. Samuel
+  2sa: 2. Samuel
+  1ki: 1. Könengen
+  2ki: 2. Könengen
+  1ch: 1. Chronik
+  2ch: 2. Chronik
+  ezr: Esra
+  neh: Nehemia
+  psa: Psalmen
+  isa: Jesaja
+  jer: Jeremia
+
+rules:
+  - "**Divine names:** YHWH = »de Heer« (as Herlyn renders κύριος in Tanakh quotations: »de Heer, dien Gott« Mt 4:7, »De Heer, uns Gott« Mk 12:29; 517× Heer, no HERR); Elohim = »Gott« (genitive »Gotts« or »Gott sien«); Adonai YHWH = »Heer, mien Gott« in address, else »de Heer, mien Gott«; El Shaddai = »de allmachtige Gott« (allmachtig/Allmachtige 2CO 6:18, REV 19:6); El Elyon = »de hoogste Gott« (HEB 7:1; »de Allerhoogste« LUK 1:76). YHWH Elohim (Gen 2-3) = »de Heer, Gott« (wiki/questions.md)."
+  - "**Spelling:** Herlyn's, as the corpus writes it (neet, sük, hum, hör, Woord, Eer, ’t, ’n with ’ U+2019); never Standard German, Dutch or Hamburg/Holstein Low German where the corpus has a form (`concord.py frs/frs_BSB forms`)."
+  - "**Narrative tense:** the preterite (gung, kwamm, see, namm, sach, wurr), as Herlyn narrates."
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: frs
+  code: frs
+  status_labels: [Status, Translation, Exegetical review, Language review, Date of this version]

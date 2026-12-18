@@ -1,0 +1,33 @@
+# Written by scripts/onboard.py; fields: docs/configuration.md. Everything in export/ is CC0 (export/README.md).
+# Books planned at onboarding: gen; first chapter: gen 1
+
+language: wmw
+language_name: Mwani
+school_language: English      # the wiki, the store's notes and the analysis are in it
+close_to: Swahili
+familiarity: partial
+
+
+based_on: null
+style_from: [wmw-wbt]
+
+# Books a non-free edition has are drafted in quarantine (scripts/quarantine.py writes this list).
+quarantine: []
+do_not_open: [download/, scratch/, export/wmw/wmw_BSB/_eval/local/]   # _eval/local/: the probes, local only
+
+quotes: "“”"                      # opening + closing quote marks (read from the corpus)
+chapter_word: Chapter
+book_order: tanakh             # tanakh | protestant | septuagint (docs/configuration.md)
+book_titles: {gen: "Mwanzo", exo: "Kulawa", lev: "Walawi", num: "Isabu", deu: "Kumbukumbu", jer: "Yeremiya", 1ch: "1 Nyakati", ezr: "Ezira", neh: "Nehemiya", jos: "Yoshwa", jdg: "Wakulamula", 1sa: "1 Samuweli", 2sa: "2 Samuweli", 1ki: "1 Nfalume", 2ki: "2 Nfalume", 2ch: "2 Nyakati", psa: "Zaburi", isa: "Izaya"}   # gen exo lev num deu jer: as the NT footnotes cite them ({T: Ona Mwanzo 22:17} HEB 6:14; Kulawa MAT 5:21; Walawi; Isabu JHN 3:14; Kumbukumbu MAT 4:4; Yeremiya HEB 8:8); 1sa 2sa 1ki: as the NT footnotes cite them (Ona 1 Samuweli, 2 Samuweli, 1 Nfalume); 1ch ezr neh jos jdg: interim (wiki/decisions.md, q51); psa isa: NT footnotes (Ona Zaburi, Ona Izaya); 2ch: interim (q58)
+
+rules:
+  - "**Divine names (as the Mwani NT writes them where it quotes the Tanakh; team to confirm):** YHWH = Mola (MAT 4:7, 4:10, MRK 12:29, ACT 7:33, HEB 8:10; never Mwenye, the NT's title of Jesus); Adonai = Mola; Elohim / theos = Mwenyezimungu (1,789x); with a possessive or genitive Nlungu (Nlungu wako, Nlungu wa Iburahima: MAT 4:7, ACT 7:32); YHWH Elohim = Mola Mwenyezimungu (ACT 3:22); YHWH your God = Mola Nlungu wako (MAT 4:10); El Elyon = Nlungu nkulu pakulu (HEB 7:1); El Shaddai = Mwenyezimungu Mwenyé uwezo piya (2CO 6:18)."
+  - "**Mwani, not Swahili:** subject ti- (we), object n- before a consonant (akinjibu), piya (all), fala / konta / kamana / ikisa / ndimana as connectors, inti (land), suku (day); acute accents as the corpus writes them (ákiwa, ámuri, mwenyé)."
+# the alignment layer built on our text (lang.py layers): its links go into lang.py build
+lexeme_aligner: wmw_wbt
+
+# Publishing to global-tanakh (docs/publishing.md)
+publish:
+  repo: wmw
+  code: wmw
+  status_labels: [Status, Translation, Exegetical review, Literary review, Date of this version]
