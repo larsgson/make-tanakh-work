@@ -127,6 +127,9 @@ def _segment_like_bcv(w):
     return out + ([cur] if cur else [])
 
 
+_MEMO = {}   # {the tokeniser's settings: its kept results}: tokenisers of the same settings share them (one process)
+
+
 class Tokeniser:
     def __init__(self, cfg=None, marks=(), script=None):
         cfg = cfg or {}
@@ -146,19 +149,34 @@ class Tokeniser:
         cm = re.escape(self.extra) + WORD_MARKS
         self.rx = re.compile(rf"[\w{cm}]+(?:-[\w{cm}]+)*" if self.split else rf"[\w{cm}]+")
         self.rx_exact = self.rx
+        # the same corpus words and verses are read again and again (quotes.py, rough_check.py, check_draft.py: over half a
+        # million calls in one chapter check): the results are kept, per tokeniser; the settings above don't change
+        self._memo = _MEMO.setdefault((repr(cfg), tuple(sorted(self.marks)), script), {"plain": {}, "exact": {}, "tokens": {}})
 
     def plain(self, s):
         """Lower case, the ignored marks removed (NFC)."""
-        s = unicodedata.normalize("NFD", s.lower())
-        return unicodedata.normalize("NFC", "".join(c for c in s if c not in self.marks))
+        m = self._memo["plain"]
+        if s not in m:
+            n = unicodedata.normalize("NFD", s.lower())
+            m[s] = unicodedata.normalize("NFC", "".join(c for c in n if c not in self.marks))
+        return m[s]
 
     def exact(self, s):
         """Lower case, every mark kept (NFC): the form as the edition writes it."""
-        return unicodedata.normalize("NFC", s.lower())
+        m = self._memo["exact"]
+        if s not in m:
+            m[s] = unicodedata.normalize("NFC", s.lower())
+        return m[s]
 
     def tokens(self, s, exact=False):
         """Word tokens (suffixes after a hyphen as '-x' tokens when split_hyphens). Matching uses the plain tokens (the
         ignored marks removed: an agent's search finds every spelling); exact=True keeps the marks, for spelling."""
+        m = self._memo["tokens"]
+        if (s, exact) not in m:
+            m[(s, exact)] = tuple(self._tokens(s, exact))
+        return list(m[(s, exact)])                       # a new list: callers may change it
+
+    def _tokens(self, s, exact):
         out = []
         for w in (self.rx_exact.findall(self.exact(s)) if exact else self.rx.findall(self.plain(s))):
             w = w.strip("\u200c\u200d")                    # a joiner at the word's edge is display (after a final virama)

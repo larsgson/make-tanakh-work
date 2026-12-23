@@ -35,13 +35,16 @@ The agent's step (STEP below, in every OT chapter prompt): run `listing`, correc
 from it, mark each verse it checked with profile b, then `check`.
 
 The tagged format (an agent's interim file, `<code>NNN.tagged`, git-ignored): the draft
-in its usual layout with the Hebrew token numbers right after the letters of each word, `Synerzyt^2,3, wo^4 d^5`.
+in its usual layout with the Hebrew token numbers right after the letters of each word, `Synerzyt^2,3, wo^4 d^5` (or after
+the characters the project's `tokenise: word_chars` adds at a word's end, an apostrophe for a glottal stop: `Danggi'^2`;
+the tokens stay compact-alignments', which end the word before it, so `Danggi^2'` is read the same).
 The numbers count every token of the verse in the compact-alignments index (content and function) in source order,
 from 0 (`numbering`). Two more marks (lexeme-aligner's notation): `^-7` between words, a token with no target
 word at its slot (at the verse's end: no particular slot), and `word^+5` / `word^+`, a word added for token 5 or for the
 grammar. An unmarked word or token is not decided. In the .align they become lexeme-aligner's notation: `!ords` and
 `u<ord>[@pos]` (the @ only where the slot differs from the default rule: after the last target word of the nearest
-preceding linked token), and `+pos[>ord]` at the end of fn.
+preceding linked token), and `+pos[>ord]` at the end of fn. A token is tagged or `^-`, never both: split keeps such a token
+linked, says so, and `check` reports it while the .tagged beside the draft still has it (the agent decides which is right).
     python3 scripts/full_align.py tag <project> <code> <ch>     prose + .align -> <code>NNN.tagged
     python3 scripts/full_align.py split <project> <code> <ch>   <code>NNN.tagged -> prose .txt + .align (profile b),
                                                                 and the content tokens left undecided per verse
@@ -352,6 +355,14 @@ def check(pname, only=None, quiet=False, ch=None):
             warns.append(f"{name}: stale (the draft changed since it was aligned)")
             continue
         book = code.upper()
+        tf = ap[:-6] + ".tagged"
+        if os.path.exists(tf):                   # the agent's file, while it is the draft's: what split decided for it
+            tagged = open(tf, encoding="utf-8").read()
+            if strip_tags(tagged) == open(draft, encoding="utf-8").read():
+                w = []
+                split(pname, code, ch, write=False, tagged=tagged, warnings=w)
+                problems += [f"{name}: {book} {ch}:{x[1:]} (in the .tagged: keep the tag or the ^-, then split again)"
+                             for x in w if "both linked and dropped" in x]
         slotless = slotted = 0
         for v, t in verses:
             ref = f"{book} {ch}:{v}"
@@ -575,6 +586,16 @@ def tag(pname, code, ch):
     return "".join(out), {v: r[2] for v, r in rows.items()}
 
 
+@functools.lru_cache(maxsize=None)
+def word_end_chars(pname):
+    """the characters the project's tokeniser counts in a word (`tokenise: word_chars`) that end a token here (not letters
+    or marks): a tag may follow them"""
+    from project import project
+    wc = (project(pname).get("tokenise") or {}).get("word_chars") or []
+    chars = [chr(int(c[2:], 16)) if c.upper().startswith("U+") else c for c in (wc if isinstance(wc, list) else list(wc))]
+    return "".join(c for c in chars if len(c) == 1 and unicodedata.category(c)[0] not in ("L", "M"))
+
+
 def default_slot(n, linked):
     """lexeme-aligner's default slot of an unrendered source token n: after the last target word of the nearest preceding
     source token that shows target words (-1: the verse start). linked = {source number: [target positions]}: its links
@@ -599,6 +620,12 @@ def split(pname, code, ch, profile="b", write=True, tagged=None, warnings=None):
                         f"…{prose[max(0, n - 20):n + 10]}…")
     toks = file_tokens(tagged)
     ends = {b_: (v, a_) for v, a_, b_ in toks}
+    tail = word_end_chars(pname)                  # a tag after the word characters the project adds (Danggi'^2)
+    for v, a_, b_ in toks if tail else ():
+        e = b_
+        while e < len(tagged) and tagged[e] in tail:
+            e += 1
+            ends.setdefault(e, (v, a_))
     idx, k = {}, {}
     for v, a_, b_ in toks:
         idx[(v, a_)] = k.get(v, 0)
@@ -669,7 +696,8 @@ def split(pname, code, ch, profile="b", write=True, tagged=None, warnings=None):
         if both:                                     # the link wins: the ^- is void
             D = [(n, slot) for n, slot in D if n not in both]
             if warnings is not None:
-                warnings.append(f"v{v}: token {', '.join(map(str, both))} both linked and dropped (^-): kept as linked")
+                warnings.append(f"v{v}: token {', '.join(map(str, both))} both linked and dropped (^-): kept as linked; "
+                                "decide which is right")
         parts = {"c": [f"{o}:{span(ids)}" for (cc, o), ids in sorted(L.items()) if cc == "c"],
                  "f": [f"{o}:{span(ids)}" for (cc, o), ids in sorted(L.items()) if cc == "f"]}
         for c in ("c", "f"):
@@ -812,7 +840,7 @@ TAGGED_WRITE = """
     end of the verse (`ort^10. ^-7`);
   - **a word you add** with no token of its own: `^+5` after it when you add it for token 5 (a subject the Hebrew
     verb implies: `Naomi^+13`), `^+` when only the grammar needs it (`did^+`).
-  Every token gets a decision: a tag on the word that renders it, or `^-`. No marks inside notes, headings, the title
+  Every token gets one decision: a tag on the word that renders it, or `^-`, never both. No marks inside notes, headings, the title
   or header lines. Never write the `.txt` or the `.align` yourself: every change, also later, goes into the `.tagged`
   file."""
 
@@ -830,6 +858,10 @@ def tagged_fields(pname, code, ch, orig):
     nt = BY_CODE[code][2] == "nt"
     src = (TAGGED_SOURCE_LEAN_NT if lean else TAGGED_SOURCE_NT) if nt else (TAGGED_SOURCE_LEAN if lean else TAGGED_SOURCE)
     tw = greek(TAGGED_WRITE) if nt else TAGGED_WRITE
+    tail = word_end_chars(pname)
+    if tail:
+        tw += (f"\n  A word that ends in {' '.join(f'`{c}`' for c in tail)}: the tag goes after it (`word{tail[0]}^2`); "
+               f"before it is read the same.")
     return {"package_line": src.format(**f), "tagged_first": tw.format(**f),
             "tagged_split": TAGGED_SPLIT.format(**f), "draft_ext": "tagged", "align_step": ""}
 

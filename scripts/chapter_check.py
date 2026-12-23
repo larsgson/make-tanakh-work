@@ -5,6 +5,9 @@ To fix (the command fails while any is left):
   - format and verses: scripts/check_draft.py (--spell where the project's mode sets the spell check)
   - alignment (a .align beside the draft, OT and NT): scripts/full_align.py check
   - quotations in the chapter's notes and footnotes: scripts/quotes.py
+  - the language store (export/<project>/profile/): scripts/language_profile.py check --project, as check_project.py runs
+    it (an unknown method, a value no cited verse has, ...); run again only when the store, the drafts or the editions
+    changed since it last passed
   - verb marking, in a binding project (`pack_grammar`, scripts/modes.py: by default for an unknown language with
     clearly marked cells): a verb of a cell the human OT clearly marks whose tagged words lack the pattern, unless the
     notes say why (`unmarked <ch>:<v> ...`), scripts/cell_check.py (binding_fix)
@@ -35,7 +38,7 @@ one-line note in the chapter's notes; never changed to quiet a check):
 
 Usage: python3 scripts/chapter_check.py <project> <code> <chapter>
 """
-import collections, difflib, os, re, sqlite3, subprocess, sys
+import collections, contextlib, difflib, io, os, re, runpy, sqlite3, sys
 
 KEEP_RULE = ("REVIEW lines are questions, not errors: a flagged word you know to be right stays as it is, with a "
              "one-line note in the chapter's notes (the word, why it is right); never change a right word to quiet a check")
@@ -49,8 +52,26 @@ import modes  # noqa: E402
 
 
 def run(*args):
-    r = subprocess.run([sys.executable, *tools(args)], cwd=ROOT, capture_output=True, text=True)
-    return r.returncode, (r.stdout + r.stderr).strip()
+    """a check script, run in this process as from the command line (in ROOT): (exit code, its output). One process for
+    every check: the corpus is tokenised once (langtools keeps the results), and nothing is started four times over"""
+    path, *rest = tools(args)
+    out, old, cwd, code = io.StringIO(), sys.argv, os.getcwd(), 0
+    sys.argv = [path, *rest]
+    try:
+        os.chdir(ROOT)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            runpy.run_path(path, run_name="__main__")
+    except SystemExit as x:
+        if isinstance(x.code, str):
+            out.write(x.code + "\n"); code = 1
+        else:
+            code = x.code or 0
+    except Exception as x:                       # noqa: BLE001  (a check that breaks is reported, as a subprocess's would be)
+        out.write(f"{type(x).__name__}: {x}\n"); code = 1
+    finally:
+        sys.argv = old
+        os.chdir(cwd)
+    return code, out.getvalue().strip()
 
 
 def names(pname, code, upto):
@@ -109,6 +130,38 @@ def name_flags(pname, code, ch):
     return flags
 
 
+def store_check(pname):
+    """the store validator's problems, ["store: …"]; [] when it passes, or passed on the same store, drafts and editions"""
+    import glob, hashlib, json
+    from langtools import Project
+    prof = os.path.join(project_dir(pname), "profile")
+    if not glob.glob(os.path.join(prof, "*.json")) and not os.path.isdir(os.path.join(prof, "register")):
+        return []
+    h = hashlib.sha256(open(os.path.join(CODE, "scripts", "language_profile.py"), "rb").read())
+    for dp, _, fs in sorted(os.walk(prof)):
+        for f in sorted(fs):
+            h.update(f.encode()); h.update(open(os.path.join(dp, f), "rb").read())
+    for d in Project(pname).text_dirs() + sorted(glob.glob(os.path.join(project_dir(pname), "[0-9a-z]" * 3))):
+        for f in sorted(glob.glob(os.path.join(d, "*.txt"))):   # evidence cites the editions' verses and the drafts'
+            st = os.stat(f); h.update(f"{f} {st.st_size} {st.st_mtime_ns}".encode())
+    memo = os.path.join(project_dir(pname), "_learn", "cache", "store_check.json")
+    try:
+        if json.load(open(memo, encoding="utf-8")).get("passed") == h.hexdigest():
+            return []
+    except (OSError, ValueError):
+        pass
+    rc, out = run("scripts/language_profile.py", "check", prof, "--project", pname)
+    if rc:
+        bad = [l.strip()[len("problem: "):] for l in out.splitlines() if l.strip().startswith("problem:")] or out.splitlines()[:1]
+        return [f"store: {l}" for l in bad[:15]] + ([f"store: {len(bad) - 15} more (python3 scripts/language_profile.py "
+                                                     f"check {os.path.relpath(prof, ROOT)} --project {pname})"] if len(bad) > 15 else [])
+    os.makedirs(os.path.dirname(memo), exist_ok=True)
+    tmp = f"{memo}.{os.getpid()}"
+    json.dump({"passed": h.hexdigest()}, open(tmp, "w", encoding="utf-8"))
+    os.replace(tmp, memo)
+    return []
+
+
 def main(a):
     if len(a) != 3:
         print(__doc__); sys.exit(2)
@@ -140,6 +193,7 @@ def main(a):
         rc, out = run("scripts/quotes.py", pname, *side)
         if rc or not re.search(r"\b0 problems", out):
             fix += [f"quotations: {l}" for l in out.splitlines() if l.strip() and "CREDITS.md" not in l]
+    fix += store_check(pname)
     rc, out = run("scripts/rough_check.py", pname, txt, "--no-added")
     review += [f"negation {l}" for l in out.splitlines() if re.match(r"\d+:\d+\s", l)]
     if (p.get("language") or "").split("-")[0] in ("he", "heb") and BY_CODE[code][2] == "ot":

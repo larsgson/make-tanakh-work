@@ -117,7 +117,52 @@ def features(P, text):
     return out
 
 
+def cached(name, P, build, *args):
+    """build(P, *args), kept in the project's _learn/cache/ (git-ignored) while nothing it reads has changed: the style
+    editions' text files (their content), the assisting translation's files, the tokeniser's settings, the STEPBible names
+    file and this code. Not with the morph view, which reads the store (it changes chapter by chapter)."""
+    import glob, hashlib, json
+    if segmenter(P) is not None:
+        return build(P, *args)
+    h = hashlib.sha256(repr((name, args, P.p.get("tokenise"), BEGIN_BELOW)).encode())
+    for f in [__file__, LT.__file__]:
+        h.update(open(f, "rb").read())
+    for d in P.text_dirs():
+        for f in sorted(glob.glob(os.path.join(d, "*.txt"))):
+            h.update(f.encode()); h.update(open(f, "rb").read())
+    for d in sorted({os.path.join(ROOT, P.assist_dir(c)) for c in ("gen", "mat")}):
+        for f in sorted(glob.glob(os.path.join(d, "*.txt"))):
+            st = os.stat(f); h.update(f"{f} {st.st_size} {st.st_mtime_ns}".encode())
+    import participants as PA
+    h.update(repr(sorted(glob.glob(os.path.join(PA.TIPNR_DIR, "TIPNR-*.txt")))).encode())
+    path = os.path.join(P.dir, "_learn", "cache", f"rough_check.{name}.json")
+    try:
+        c = json.load(open(path, encoding="utf-8"))
+        if c.get("key") == h.hexdigest():
+            return c["value"]
+    except (OSError, ValueError):
+        pass
+    value = build(P, *args)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f"{path}.{os.getpid()}"                         # several agents at once: written whole, then moved into place
+    json.dump({"key": h.hexdigest(), "value": value}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+    os.replace(tmp, path)
+    return value
+
+
 def learn_markers(P, min_n=15, min_prec=0.6):
+    """(markers, coverage, negated verses), as _learn_markers, kept in the project's cache"""
+    m, cov, n = cached("markers", P, lambda P, a, b: list(_learn_markers(P, a, b)), min_n, min_prec)
+    return m, cov, n
+
+
+def english_forms(P):
+    """(English forms, names), as _english_forms, kept in the project's cache"""
+    eng, names = cached("english", P, lambda P: [sorted(x) for x in _english_forms(P)])
+    return set(eng), set(names)
+
+
+def _learn_markers(P, min_n=15, min_prec=0.6):
     """Markers with precision >= min_prec (share of their verses whose English is negated) and >= min_n verses, chosen
     greedily to cover the negated verses. Returns (markers, coverage of negated corpus verses, number of negated verses)."""
     rows = P.corpus()
@@ -166,7 +211,7 @@ def marker_count(P, text, markers):
     return sum(1 for w in P.tok.tokens(text, exact=True) if features(P, w) & markers)
 
 
-def english_forms(P):
+def _english_forms(P):
     """(the word forms of the assisting translation, the whole Bible (reference/BSB, or MSB), not only the corpus's books;
     its names). A name kept in the draft (Meshullam, Jozabad) is no English left behind. Its names: the forms it writes
     never lowercase (a part after a hyphen not counted: En-gedi, Hazar-shual) that are a person's or place's name in

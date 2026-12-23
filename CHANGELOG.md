@@ -4,6 +4,30 @@ Tags are `vMAJOR.MINOR.PATCH`. A work copy merges a tag; make-tanakh-grammar pin
 Each entry has a **Format changes** section for the stable formats listed in `docs/related-repos.md`, section 4:
 what changed and how existing files move over. Before 1.0 a breaking format change raises the minor version.
 
+## v0.18.0
+
+From make-tanakh-work's wave-3 run (30 languages, up to 10 agents at once; its request of 2026-12-23).
+
+- **`chapter_check.py` in one process.** The checks run in the same Python process instead of four. The tokeniser keeps
+  its results (`langtools.Tokeniser`: half a million calls per check, mostly the same corpus words), shared by every
+  tokeniser with the same settings. `rough_check.py` keeps its corpus tables (negation markers, English forms) in the
+  project's `_learn/cache/`, rebuilt when the editions' text, the assisting translation, the tokeniser's settings or the
+  code change. On four of the work copy's chapters, alone on the machine: about 6 s before, 3 s the first time, 1.7 s after;
+  the output is the same byte for byte.
+- **A token both tagged and `^-`** is reported: `full_align.py check` (and so the chapter check, as to fix) reads the
+  `.tagged` beside the draft while it is the draft's, and lists each such token. `split` still keeps the link and now
+  says to decide. The prompt says: one decision per token, never both.
+- **A tag after a word character the project adds** (`tokenise: word_chars`, such as an apostrophe for the glottal
+  stop): `split` reads `Danggi'^2` as `Danggi^2'`. The tokens stay compact-alignments' (the published format), which end
+  the word before the apostrophe; the prompt of such a project says where the tag goes.
+- **The store check in the loop:** `chapter_check.py` runs `language_profile.py check --project` (an unknown `method`, a
+  value no cited verse has, ...) as to fix, again only when the store, the drafts or the editions have changed since it
+  passed. The prompts say how to record a form built by analogy: `attested: by-rule`, `confidence: low`, its evidence
+  the edition's verses with the models.
+
+**Format changes:** none. A project whose store has problems now fails the chapter check until they are fixed (as
+`check_project.py` already did).
+
 ## v0.17.0
 
 - **`publish_repo.py --init`: the first fill of a new language repository** (make-tanakh-work's request, 2026-12-18, after 14
